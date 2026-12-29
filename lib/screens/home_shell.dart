@@ -1,0 +1,52 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:reelcount/screens/settings_screen.dart';
+import 'package:reelcount/screens/stats_screen.dart';
+import 'package:reelcount/screens/today_screen.dart';
+import 'package:reelcount/services/reelcount_gateway.dart';
+import 'package:reelcount/theme/app_theme.dart';
+
+/// Bottom tab shell. Only the visible tab is built, so every tab loads fresh
+/// data when you open it.
+class HomeShell extends StatefulWidget {
+  const HomeShell({super.key, required this.gateway});
+
+  final ReelCountGateway gateway;
+
+  @override
+  State<HomeShell> createState() => _HomeShellState();
+}
+
+class _HomeShellState extends State<HomeShell> {
+  int _index = 0;
+
+  static const List<({String emoji, String title})> _tabs = [
+    (emoji: '📊', title: 'Today'),
+    (emoji: '📈', title: 'Stats'),
+    (emoji: '⚙️', title: 'Settings'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(_tabs[_index].title)),
+      body: switch (_index) {
+        0 => TodayScreen(gateway: widget.gateway),
+        1 => StatsScreen(gateway: widget.gateway),
+        _ => SettingsScreen(gateway: widget.gateway),
+      },
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _index,
+        backgroundColor: AppColors.card,
+        indicatorColor: AppColors.successSoft,
+        onDestinationSelected: (value) => setState(() => _index = value),
+        destinations: [
+          for (final tab in _tabs)
+            NavigationDestination(
+              icon: Text(tab.emoji, style: const TextStyle(fontSize: 18)),
+              label: tab.title,
+            ),
+        ],
+      ),
+    );
+  }
+}
