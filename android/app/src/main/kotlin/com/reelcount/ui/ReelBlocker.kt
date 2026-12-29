@@ -7,6 +7,7 @@ import com.reelcount.R
 import com.reelcount.ReelCountEvents
 import com.reelcount.data.CountRepository
 import com.reelcount.data.SettingsRepository
+import com.reelcount.util.TimeUtils
 import com.reelcount.detect.BlockPolicy
 
 /**
@@ -29,6 +30,10 @@ class ReelBlocker private constructor(context: Context) {
     /** When [lastTotal] was last confirmed against the database. */
     @Volatile
     private var totalCheckedAt = 0L
+
+    /** Epoch day of the last [totalCheckedAt], so a midnight change forces a fresh read. */
+    @Volatile
+    private var totalCheckedDay = 0L
 
     @Volatile
     private var blocked = false
@@ -104,10 +109,14 @@ class ReelBlocker private constructor(context: Context) {
 
     /** Today's total, refreshed from the database at most every [TOTAL_TTL_MS]. */
     private suspend fun currentTotal(now: Long): Int {
-        if (now - totalCheckedAt < TOTAL_TTL_MS) {
+        val today = TimeUtils.todayEpochDay()
+        val cacheValid =
+            totalCheckedDay == today && now - totalCheckedAt < TOTAL_TTL_MS
+        if (cacheValid) {
             return lastTotal
         }
         totalCheckedAt = now
+        totalCheckedDay = today
         return try {
             countRepo.todayTotal().also { lastTotal = it }
         } catch (error: Exception) {
