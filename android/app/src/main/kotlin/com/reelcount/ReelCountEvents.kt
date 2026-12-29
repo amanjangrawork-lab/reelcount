@@ -1,7 +1,5 @@
 package com.reelcount
 
-import android.os.Bundle
-
 /**
  * Fan-out point for counted reels.
  *
@@ -22,9 +20,9 @@ object ReelCountEvents {
 
     /** Registered by ReelCountBridge while the Flutter engine is alive. */
     @Volatile
-    private var emitter: ((String, Bundle) -> Unit)? = null
+    private var emitter: ((String, Map<String, Any?>) -> Unit)? = null
 
-    fun setEmitter(listener: ((String, Bundle) -> Unit)?) {
+    fun setEmitter(listener: ((String, Map<String, Any?>) -> Unit)?) {
         emitter = listener
     }
 
@@ -34,18 +32,11 @@ object ReelCountEvents {
         perApp: Map<String, Int>,
     ) {
         val payload =
-            Bundle().apply {
-                putString(EXTRA_PKG, pkg)
-                putInt(EXTRA_TOTAL, total)
-                putBundle(
-                    EXTRA_PER_APP,
-                    Bundle().apply {
-                        for ((key, value) in perApp) {
-                            putInt(key, value)
-                        }
-                    },
-                )
-            }
+            mapOf(
+                EXTRA_PKG to pkg,
+                EXTRA_TOTAL to total,
+                EXTRA_PER_APP to perApp.toMap(),
+            )
         emit(EVENT_REEL_COUNTED, payload)
     }
 
@@ -54,21 +45,21 @@ object ReelCountEvents {
         total: Int,
     ) {
         val payload =
-            Bundle().apply {
-                putString(EXTRA_PKG, pkg)
-                putInt(EXTRA_TOTAL, total)
-            }
+            mapOf(
+                EXTRA_PKG to pkg,
+                EXTRA_TOTAL to total,
+            )
         emit(EVENT_LIMIT_REACHED, payload)
     }
 
     fun blockStateChanged(blocked: Boolean) {
-        val payload = Bundle().apply { putBoolean(EXTRA_BLOCKED, blocked) }
+        val payload = mapOf(EXTRA_BLOCKED to blocked)
         emit(EVENT_BLOCK_STATE_CHANGED, payload)
     }
 
     private fun emit(
         name: String,
-        payload: Bundle,
+        payload: Map<String, Any?>,
     ) {
         val listener = emitter ?: return
         try {

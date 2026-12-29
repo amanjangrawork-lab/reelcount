@@ -6,7 +6,6 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.drawable.Drawable
 import android.os.Build
-import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
@@ -224,9 +223,9 @@ class ReelCountBridge(
 
     private fun dispatch(
         nativeEvent: String,
-        payload: Bundle,
+        payload: Map<String, Any?>,
     ) {
-        val map = payloadToMap(payload)
+        val map = payload.toMutableMap()
         map["event"] =
             when (nativeEvent) {
                 ReelCountEvents.EVENT_REEL_COUNTED -> "reelCounted"
@@ -385,23 +384,7 @@ class ReelCountBridge(
         )
     }
 
-    /** Bundles only carry primitive types and nested bundles, so flatten to a map. */
-    private fun payloadToMap(payload: Bundle): MutableMap<String, Any?> {
-        val map = mutableMapOf<String, Any?>()
-        for (key in payload.keySet()) {
-            val value = payload.get(key)
-            map[key] = if (value is Bundle) bundleToMap(value) else value
-        }
-        return map
-    }
 
-    private fun bundleToMap(bundle: Bundle): Map<String, Any?> {
-        val map = mutableMapOf<String, Any?>()
-        for (key in bundle.keySet()) {
-            map[key] = bundle.get(key)
-        }
-        return map
-    }
 
     companion object {
         private const val TAG = "ReelCountBridge"
