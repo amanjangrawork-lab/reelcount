@@ -1,6 +1,7 @@
 package com.reelcount.data
 
 import com.reelcount.util.TrackedApps
+import kotlin.math.roundToInt
 
 /**
  * Immutable snapshot of the user's settings. Reads are served from an
@@ -27,6 +28,11 @@ data class ReelCountSettings(
 
         fun defaultToggles(): Map<String, Boolean> = TrackedApps.ALL.associateWith { true }
 
-        fun coerceLimit(value: Int): Int = value.coerceIn(MIN_LIMIT, MAX_LIMIT)
+        fun coerceLimit(value: Int): Int {
+            // Round to the nearest step instead of truncating.
+            val rounded =
+                (value.toDouble() / LIMIT_STEP).roundToInt() * LIMIT_STEP
+            return rounded.coerceIn(MIN_LIMIT, MAX_LIMIT)
+        }
     }
 }
