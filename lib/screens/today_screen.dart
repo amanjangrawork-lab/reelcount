@@ -70,7 +70,7 @@ class _TodayScreenState extends State<TodayScreen> {
         gateway.getPerAppCounts(),
         gateway.getSettings(),
         gateway.isAccessibilityServiceEnabled(),
-        gateway.getTrackedApps(),
+        gateway.getTrackedApps(refresh: true),
         gateway.getDailyTotals(8),
       ).wait;
 
