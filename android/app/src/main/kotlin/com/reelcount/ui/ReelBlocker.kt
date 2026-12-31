@@ -111,9 +111,7 @@ class ReelBlocker private constructor(context: Context) {
     /** Today's total, refreshed from the database at most every [TOTAL_TTL_MS]. */
     private suspend fun currentTotal(now: Long): Int {
         val today = TimeUtils.todayEpochDay()
-        val cacheValid =
-            totalCheckedDay == today && now - totalCheckedAt < TOTAL_TTL_MS
-        if (cacheValid) {
+        if (isTotalCacheValid(totalCheckedDay, today, totalCheckedAt, now)) {
             return lastTotal
         }
         totalCheckedAt = now
@@ -155,6 +153,14 @@ class ReelBlocker private constructor(context: Context) {
         private const val EVALUATE_INTERVAL_MS = 1_500L
         private const val BACK_INTERVAL_MS = 1_500L
         private const val DISMISS_MS = 5 * 60 * 1000L
+
+        /** True while the cached total still belongs to today and is fresh. */
+        internal fun isTotalCacheValid(
+            lastCheckedDay: Long,
+            today: Long,
+            checkedAt: Long,
+            now: Long,
+        ): Boolean = lastCheckedDay == today && now - checkedAt < TOTAL_TTL_MS
 
         @Volatile
         private var instance: ReelBlocker? = null
