@@ -46,7 +46,7 @@ class _ReelCountAppState extends State<ReelCountApp> {
             ? _Stage.app
             : _Stage.onboarding;
       }
-    } on Exception {
+    } on Object {
       // A failed read leaves the user on the consent screen.
     }
     if (!mounted) return;
@@ -57,7 +57,7 @@ class _ReelCountAppState extends State<ReelCountApp> {
   Future<void> _advance(Future<void> Function() write, _Stage next) async {
     try {
       await write();
-    } on Exception {
+    } on Object {
       // Continue anyway: the next screen is more useful than a stuck button.
     }
     if (!mounted) return;
