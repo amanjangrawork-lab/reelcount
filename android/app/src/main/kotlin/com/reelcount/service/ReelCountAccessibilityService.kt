@@ -179,9 +179,7 @@ class ReelCountAccessibilityService : AccessibilityService() {
         root: AccessibilityNodeInfo?,
         now: Long,
     ) {
-        val node = findReelNode(root ?: rootInActiveWindow, ids)
-
-        if (node == null) {
+        if (!hasReelNode(root ?: rootInActiveWindow, ids)) {
             if (reelModeSince > 0L && now - lastReelSeenAt > REEL_MODE_GRACE_MS) {
                 resetReelMode()
             }
@@ -273,6 +271,7 @@ class ReelCountAccessibilityService : AccessibilityService() {
         }
     }
 
+    @Suppress("DEPRECATION")
     private fun collectReelLikeIds(
         node: AccessibilityNodeInfo?,
         out: MutableSet<String>,
@@ -289,40 +288,52 @@ class ReelCountAccessibilityService : AccessibilityService() {
             out.add(short)
         }
         for (index in 0 until node.childCount) {
-            collectReelLikeIds(node.getChild(index), out, depth + 1)
+            val child = node.getChild(index) ?: continue
+            try {
+                collectReelLikeIds(child, out, depth + 1)
+            } finally {
+                child.recycle()
+            }
         }
     }
 
     // ---------------------------------------------------------------- tree
 
-    private fun findReelNode(
+    private fun hasReelNode(
         root: AccessibilityNodeInfo?,
         ids: List<String>,
-    ): AccessibilityNodeInfo? {
+    ): Boolean {
         if (root == null) {
-            return null
+            return false
         }
         return search(root, ids, 0)
     }
 
+    @Suppress("DEPRECATION")
     private fun search(
         node: AccessibilityNodeInfo?,
         ids: List<String>,
         depth: Int,
-    ): AccessibilityNodeInfo? {
+    ): Boolean {
         if (node == null || depth > MAX_TREE_DEPTH) {
-            return null
+            return false
         }
         if (isTrackedReelNode(node, ids)) {
-            return node
+            return true
         }
         for (index in 0 until node.childCount) {
-            val found = search(node.getChild(index), ids, depth + 1)
-            if (found != null) {
-                return found
+            val child = node.getChild(index) ?: continue
+            val found =
+                try {
+                    search(child, ids, depth + 1)
+                } finally {
+                    child.recycle()
+                }
+            if (found) {
+                return true
             }
         }
-        return null
+        return false
     }
 
     private fun isTrackedReelNode(
