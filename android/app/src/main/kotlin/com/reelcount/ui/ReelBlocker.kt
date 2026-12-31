@@ -7,8 +7,8 @@ import com.reelcount.R
 import com.reelcount.ReelCountEvents
 import com.reelcount.data.CountRepository
 import com.reelcount.data.SettingsRepository
-import com.reelcount.util.TimeUtils
 import com.reelcount.detect.BlockPolicy
+import com.reelcount.util.TimeUtils
 
 /**
  * Enforces the daily limit.

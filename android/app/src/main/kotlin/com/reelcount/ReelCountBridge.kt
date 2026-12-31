@@ -384,8 +384,6 @@ class ReelCountBridge(
         )
     }
 
-
-
     companion object {
         private const val TAG = "ReelCountBridge"
         private const val ICON_PX = 96
