@@ -29,11 +29,14 @@ class _HomeShellState extends State<HomeShell> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(_tabs[_index].title)),
-      body: switch (_index) {
-        0 => TodayScreen(gateway: widget.gateway),
-        1 => StatsScreen(gateway: widget.gateway),
-        _ => SettingsScreen(gateway: widget.gateway),
-      },
+      body: IndexedStack(
+        index: _index,
+        children: [
+          TodayScreen(gateway: widget.gateway),
+          StatsScreen(gateway: widget.gateway),
+          SettingsScreen(gateway: widget.gateway),
+        ],
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         backgroundColor: AppColors.card,
