@@ -78,7 +78,7 @@ class _StatsScreenState extends State<StatsScreen> {
           Spacing.xl,
         ),
         children: [
-          if (_error != null) WarningBanner(_error!),
+          if (_error != null) WarningBanner(_error!, onRetry: _load),
           AppCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

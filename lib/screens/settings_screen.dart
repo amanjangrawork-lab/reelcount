@@ -281,10 +281,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(Spacing.lg),
-          child: Text(
-            _error ?? 'Loading settings…',
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: AppColors.muted, fontSize: 14),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                _error ?? 'Loading settings…',
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: AppColors.muted, fontSize: 14),
+              ),
+              if (_error != null)
+                TextButton(onPressed: _load, child: const Text('Retry')),
+            ],
           ),
         ),
       );

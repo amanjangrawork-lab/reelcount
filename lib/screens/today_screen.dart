@@ -177,7 +177,7 @@ class _TodayScreenState extends State<TodayScreen> {
         ),
         children: [
           if (_error != null)
-            WarningBanner(_error!)
+            WarningBanner(_error!, onRetry: _load)
           else if (!_accessibilityOn)
             const WarningBanner(
               'Accessibility Service is off, so nothing is being counted right '

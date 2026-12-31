@@ -143,9 +143,12 @@ class SectionTitle extends StatelessWidget {
 
 /// Amber notice at the top of a screen.
 class WarningBanner extends StatelessWidget {
-  const WarningBanner(this.message, {super.key});
+  const WarningBanner(this.message, {super.key, this.onRetry});
 
   final String message;
+
+  /// Shows a Retry button when set.
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -156,13 +159,30 @@ class WarningBanner extends StatelessWidget {
         color: AppColors.warningBackground,
         borderRadius: BorderRadius.circular(Radii.small),
       ),
-      child: Text(
-        message,
-        style: const TextStyle(
-          color: AppColors.warningText,
-          fontSize: 13,
-          height: 1.4,
-        ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              message,
+              style: const TextStyle(
+                color: AppColors.warningText,
+                fontSize: 13,
+                height: 1.4,
+              ),
+            ),
+          ),
+          if (onRetry != null)
+            TextButton(
+              onPressed: onRetry,
+              child: const Text(
+                'Retry',
+                style: TextStyle(
+                  color: AppColors.warningText,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
