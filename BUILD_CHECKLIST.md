@@ -57,10 +57,9 @@ or by copying it to the phone.
 5. On Android 13+, Android blocks the Accessibility switch for sideloaded apps.
    If the service will not turn on, open **Settings -> Apps -> ReelCount ->**
    the three-dot menu **-> Allow restricted settings**, then enable it again.
-6. Upgrading over an older ReelCount build: builds from before 0.1.2 each had a
-   different signature, so uninstall the old one first. From 0.1.2 on the
-   committed side-load key keeps the signature stable and upgrades install
-   normally, including from the React Native v1 app to this Flutter build.
+6. Upgrading over an older ReelCount build: builds signed with a different key
+   cannot install over each other, so uninstall the old one first. Keep the same
+   private release key for every release to allow in-place upgrades.
 
 ## 4. Device quirks worth knowing
 
@@ -76,10 +75,9 @@ or by copying it to the phone.
 
 ## 5. Before publishing your own build
 
-- Replace the committed side-load key (`android/app/reelcount-dev.jks.base64`,
-  alias `reelcount`, password `reelcountdev`) with a real private release
-  keystore kept outside the repository. That key exists only so repeated CI
-  builds share one signature.
+- Configure a private release keystore in `android/keystore.properties`
+  (git-ignored) or through the `storeFile`, `storePassword`, `keyAlias` and
+  `keyPassword` environment variables. Keep the keystore outside the repository.
 - Bump `version` in `pubspec.yaml` (`versionName+versionCode`) and
   `appVersion` in `lib/theme/app_theme.dart` together.
 - Commit the Room schema that the build writes to `android/app/schemas/`.

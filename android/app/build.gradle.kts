@@ -1,17 +1,21 @@
-import java.util.Base64
+import java.util.Properties
 
-// Side-load signing identity.
-//
-// Release builds share the committed development key from the v1 repo, so a v2
-// release installs over a v1 release (same app id, same signature) and keeps
-// its counts and settings. The key is stored as base64 text because *.jks is
-// git-ignored. It is a DEVELOPMENT key: use a private release keystore before
-// any Play Store distribution.
-val devKeystoreFile = file("reelcount-dev.jks")
-val devKeystoreBase64 = file("reelcount-dev.jks.base64")
-if (!devKeystoreFile.exists() && devKeystoreBase64.exists()) {
-    devKeystoreFile.writeBytes(Base64.getDecoder().decode(devKeystoreBase64.readText().trim()))
+// Release signing comes from a private keystore outside the repository.
+// Put storeFile, storePassword, keyAlias and keyPassword in
+// android/keystore.properties (git-ignored), or set the same names as
+// environment variables. Without them, release builds fall back to the debug
+// signing key so local builds still work.
+val keystoreProperties = Properties()
+val keystorePropertiesFile = rootProject.file("keystore.properties")
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.inputStream().use { keystoreProperties.load(it) }
 }
+
+fun signingValue(name: String): String? =
+    keystoreProperties.getProperty(name) ?: System.getenv(name)
+
+val releaseStoreFile = signingValue("storeFile")?.let { rootProject.file(it) }
+val hasReleaseKey = releaseStoreFile != null && releaseStoreFile.exists()
 
 plugins {
     id("com.android.application")
@@ -42,17 +46,24 @@ android {
     }
 
     signingConfigs {
-        create("release") {
-            storeFile = devKeystoreFile
-            storePassword = "reelcountdev"
-            keyAlias = "reelcount"
-            keyPassword = "reelcountdev"
+        if (hasReleaseKey) {
+            create("release") {
+                storeFile = releaseStoreFile
+                storePassword = signingValue("storePassword")
+                keyAlias = signingValue("keyAlias")
+                keyPassword = signingValue("keyPassword")
+            }
         }
     }
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig =
+                if (hasReleaseKey) {
+                    signingConfigs.getByName("release")
+                } else {
+                    signingConfigs.getByName("debug")
+                }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

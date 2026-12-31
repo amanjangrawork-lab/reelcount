@@ -6,9 +6,8 @@ and optionally blocks access when you hit a daily limit.
 
 No internet permission. No analytics. No ads. GPL-3.0.
 
-Flutter UI over the Kotlin counting core. Same app id (`com.reelcount`), same
-side-load signing key and same Room database as the earlier React Native build,
-so an update installs over it and keeps counts and settings.
+Flutter UI over the Kotlin counting core. Same app id (`com.reelcount`) and
+same Room database as the earlier React Native build.
 
 ## Features
 
@@ -44,17 +43,27 @@ flutter build apk --debug
 flutter build apk --release
 ```
 
-The release APK lands in `build/app/outputs/flutter-apk/app-release.apk` and is
-signed with the committed side-load development key. To install it:
+The release APK lands in `build/app/outputs/flutter-apk/app-release.apk`.
+To sign it with a private keystore, create `android/keystore.properties`
+(git-ignored) or set the same values as environment variables:
+
+```properties
+storeFile=/absolute/path/to/release.jks
+storePassword=...
+keyAlias=...
+keyPassword=...
+```
+
+If no release key is configured, release builds fall back to the debug signing
+key so local builds still work. Do not distribute a build signed with the debug
+key. To install a release APK:
 
 ```bash
 adb install -r build/app/outputs/flutter-apk/app-release.apk
 ```
 
-Release builds sign with `android/app/reelcount-dev.jks.base64` (alias
-`reelcount`, password `reelcountdev`). Replace it with a private keystore before
-Play Store distribution. See `BUILD_CHECKLIST.md` for sideloading steps,
-on-phone first launch and OEM quirks.
+See `BUILD_CHECKLIST.md` for sideloading steps, on-phone first launch and OEM
+quirks.
 
 ## Tests and checks
 
@@ -176,8 +185,8 @@ EventChannel (`com.reelcount/events`); Dart talks to it only through
   are covered by JVM unit tests, but the window tree itself can only be
   exercised on a real device: no device automation runs in CI.
 - No screenshots yet.
-- The release build is signed with the development key. Anyone shipping this
-  needs their own signing config.
+- The release build falls back to debug signing when no private keystore is
+  configured. Set up `android/keystore.properties` before distributing.
 
 ## Docs
 
