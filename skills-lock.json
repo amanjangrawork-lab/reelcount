@@ -1,0 +1,145 @@
+{
+  "skills": {
+    "accessibility-testing": {
+      "commit": "8dc687df5fe2507a76600999e46a823b2198fcc7",
+      "computedHash": "53bd5693b2f7b6e573f6d2588ebe9f6b2a561a039dfae0fc02a3687a57ff4cc5",
+      "skillPath": "skills/accessibility-testing/SKILL.md",
+      "source": "petrkindlmann/qa-skills",
+      "sourceType": "github"
+    },
+    "android-architecture-review": {
+      "commit": "9d10a9cb58793cf52506e919c83572d5a33a2b86",
+      "computedHash": "fa4ee5e7e441c36044910937c0e498df12dbcfdde2c0b3566eafdd7000796b02",
+      "skillPath": "skills/android-architecture-review/SKILL.md",
+      "source": "KarshC/android-senior-agent",
+      "sourceType": "github"
+    },
+    "android-kotlin": {
+      "commit": "8b02956288b185d1979e1e8877a0afe437cffa9a",
+      "computedHash": "17c9b684f47c1ca1da691564f87586e100bac0a3e4758012b460d22c69689a40",
+      "skillPath": "skills/android-kotlin/SKILL.md",
+      "source": "alinaqi/maggy",
+      "sourceType": "github"
+    },
+    "android-pentesting-tricks": {
+      "commit": "b10dc8f87bfa323278bceb0260093ffbf819bf3b",
+      "computedHash": "b6ce2a34b3c84bb579b8faf191ee679f3992d3f98475262c63f12bbc89807799",
+      "skillPath": "skills/android-pentesting-tricks/SKILL.md",
+      "source": "yaklang/hack-skills",
+      "sourceType": "github"
+    },
+    "android-testing": {
+      "commit": "82900eacc8dbe13de93c6310af27b9df4b2bd2f6",
+      "computedHash": "fae13b3d08bf8d0cf5fcbd0b52055efef9a76ab505cc2e5e7d3f14e9bb17d849",
+      "skillPath": ".github/skills/testing_and_automation/android-testing/SKILL.md",
+      "source": "new-silvermoon/awesome-android-agent-skills",
+      "sourceType": "github"
+    },
+    "dart-add-unit-test": {
+      "commit": "f8b0bb938461e87c0fd0bd440f9777b7febc6c76",
+      "computedHash": "3679f62a634142d81a9f5754eae20356d5fc471e5957e35e18239801bf7a471c",
+      "skillPath": "skills/dart-add-unit-test/SKILL.md",
+      "source": "dart-lang/skills",
+      "sourceType": "github"
+    },
+    "dart-run-static-analysis": {
+      "commit": "f8b0bb938461e87c0fd0bd440f9777b7febc6c76",
+      "computedHash": "fa93216b2e985fe86cffbc7f9734361205cbe6c7c8d46b21a87beea19bea2066",
+      "skillPath": "skills/dart-run-static-analysis/SKILL.md",
+      "source": "dart-lang/skills",
+      "sourceType": "github"
+    },
+    "database-migration": {
+      "commit": "6bd882757248cbe78282d8625b61fec169bf3045",
+      "computedHash": "fc0dcc47afdc6ffc37d79578fb7add5e627c650ef8a71cc6fe8484525f6e624e",
+      "skillPath": "plugins/framework-migration/skills/database-migration/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    },
+    "dependency-audit": {
+      "commit": "b19875422c1388db8c14d91ba7c1f8343e98c48b",
+      "computedHash": "a49b4d85e010becc80174467206b040cd1f29dacded75568d4ed2529dc33815e",
+      "skillPath": "skills/dependency-audit/SKILL.md",
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github"
+    },
+    "flutter-dart-code-review": {
+      "commit": "e9d7b7fea1f123b175ae11730b3ddb9af27930d9",
+      "computedHash": "d05b112db73ee5779188d24e3ecef1f065d428231f69f943d9cd60f0c48cc075",
+      "skillPath": "skills/flutter-dart-code-review/SKILL.md",
+      "source": "affaan-m/ECC",
+      "sourceType": "github"
+    },
+    "flutter-expert": {
+      "commit": "2a775921812cc1621a104c29adc2a72d0d243b9d",
+      "computedHash": "57f7388fe88cfa626a61b5aaf6bec4dcd1815cacb360080d65cbebd045dfb348",
+      "skillPath": "plugin/skills/flutter-expert/SKILL.md",
+      "source": "Jeffallan/claude-skills",
+      "sourceType": "github"
+    },
+    "hunt-race-condition": {
+      "commit": "62fb146c61d97b9d047f702db37ddfc85d7150b0",
+      "computedHash": "762bfad112612b368ffaedcfc7efa8011ab3ee151defca33d9c49115ee2b0816",
+      "skillPath": "skills/hunt-race-condition/SKILL.md",
+      "source": "elementalsouls/Claude-BugHunter",
+      "sourceType": "github"
+    },
+    "integration-testing": {
+      "commit": "3f5182cfd739fc113f4af5244a1cf342ad7f7911",
+      "computedHash": "559c981018744849ff8ef94867c1770fcdd83908be35e8461454099a221ebc12",
+      "skillPath": "skills/integration-testing/SKILL.md",
+      "source": "aj-geddes/useful-ai-prompts",
+      "sourceType": "github"
+    },
+    "memory-leak-detection": {
+      "commit": "3f5182cfd739fc113f4af5244a1cf342ad7f7911",
+      "computedHash": "172390d2220fcd988ca3dd84b88b51f98a3ef0f7ac21d4639cb44cf726a4956b",
+      "skillPath": "skills/memory-leak-detection/SKILL.md",
+      "source": "aj-geddes/useful-ai-prompts",
+      "sourceType": "github"
+    },
+    "mobile-code-review": {
+      "commit": "65d4efd2cd0b081d52101e9708792b944e4ddebb",
+      "computedHash": "30f62bf1fa5472f3b409bf069fab4e67a065122f9b04be0bce416788fc8af901",
+      "skillPath": "plugins/code-security-skills/skills/mobile-code-review/SKILL.md",
+      "source": "OWASP/secure-agent-playbook",
+      "sourceType": "github"
+    },
+    "performance-optimization": {
+      "commit": "abeb209c43eb9fff62ab078d48c16d8d11d6257c",
+      "computedHash": "b40f26d17559369c4bbb672357f713b42d95f05bae31483fbfe3843093bb4838",
+      "skillPath": "skills/performance-optimization/SKILL.md",
+      "source": "addyosmani/agent-skills",
+      "sourceType": "github"
+    },
+    "privacy-engineering": {
+      "commit": "b19875422c1388db8c14d91ba7c1f8343e98c48b",
+      "computedHash": "aaffa06e0e068b0dea24379121f3521cedd0fc758ef56b96dc8651057a81ce31",
+      "skillPath": "skills/privacy-engineering/SKILL.md",
+      "source": "briiirussell/cybersecurity-skills",
+      "sourceType": "github"
+    },
+    "static-security": {
+      "commit": "d3fe8e1f8150eef383b751b6ddcf4d344a71155a",
+      "computedHash": "b70bc69faa6a3872f745b30bcd8da76ef64ba3833467a7625dc432ab3fd165af",
+      "skillPath": "plugin/skills/static-security/SKILL.md",
+      "source": "VeryGoodOpenSource/vgv-ai-flutter-plugin",
+      "sourceType": "github"
+    },
+    "tech-debt": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "2deda1799b063b0acec4f66b4a3f57be882ff33c08405be3093c98705f55e870",
+      "skillPath": "engineering/skills/tech-debt/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
+    },
+    "ui-testing": {
+      "commit": "8b02956288b185d1979e1e8877a0afe437cffa9a",
+      "computedHash": "1ff688c54214d01f4722d5be05b97a9529da029fd2eec1049285e8e70d9719f8",
+      "skillPath": "skills/ui-testing/SKILL.md",
+      "source": "alinaqi/maggy",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
