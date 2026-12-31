@@ -104,6 +104,9 @@ class SettingsRepository private constructor(context: Context) {
         cached = snapshot
         persistToPrefs(snapshot)
 
+        // Mark the mirror as pending before launching, so a process death in
+        // between cannot make refreshFromDatabase adopt a stale Room row.
+        pendingDbWrite = true
         scope.launch {
             pendingDbWrite = !mirrorToRoom(snapshot)
         }
