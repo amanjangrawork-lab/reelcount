@@ -168,7 +168,7 @@ class ReelCountForegroundService : Service() {
                 .setOnlyAlertOnce(true)
                 .setShowWhen(false)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
-                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
                 .addAction(0, context.getString(R.string.notification_stop), stop)
                 .build()
         }
