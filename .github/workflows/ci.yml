@@ -29,6 +29,17 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
+      # Debug + release Gradle/R8 builds can exhaust the runner's disk
+      # (R8 fails with "No space left on device" at ~70 MB free). Drop
+      # preinstalled toolchains and unused Android SDK components we never use.
+      - name: Free runner disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          sudo rm -rf "$SDK_ROOT/system-images" "$SDK_ROOT/emulator" "$SDK_ROOT/ndk"
+          df -h /
+
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: temurin
