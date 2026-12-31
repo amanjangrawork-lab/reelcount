@@ -13,6 +13,12 @@ It does **not** read text, passwords, messages, photos, search history, account
 names or post content. The code never calls `getText()`, never inspects the
 clipboard, and never takes screenshots.
 
+The Accessibility Service is configured with `canRetrieveWindowContent` and
+`flagIncludeNotImportantViews` because Android needs both to expose the view
+ids of player containers. That capability is broader than the one thing the
+code asks for (view ids and node bounds), and the app does not use it for
+anything else.
+
 ## What ReelCount stores
 
 Everything below stays on this device, inside the app's private storage:
