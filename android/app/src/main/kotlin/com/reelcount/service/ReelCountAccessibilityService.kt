@@ -55,6 +55,10 @@ class ReelCountAccessibilityService : AccessibilityService() {
     /** Last time each package produced a count, for the debounce rule. */
     private val lastCountAt = HashMap<String, Long>()
 
+    /** Last time a block evaluation was launched, to avoid a coroutine per event. */
+    @Volatile
+    private var lastBlockEvaluateAt = 0L
+
     override fun onServiceConnected() {
         super.onServiceConnected()
         Log.i(TAG, "Accessibility service connected")
@@ -227,6 +231,11 @@ class ReelCountAccessibilityService : AccessibilityService() {
     }
 
     private fun maybeBlock(pkg: String) {
+        val now = System.currentTimeMillis()
+        if (now - lastBlockEvaluateAt < 1_000L) {
+            return
+        }
+        lastBlockEvaluateAt = now
         scope.launch {
             try {
                 ReelBlocker.get(applicationContext).evaluateBlock(this@ReelCountAccessibilityService, pkg)
