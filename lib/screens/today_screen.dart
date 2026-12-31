@@ -12,9 +12,12 @@ import 'package:reelcount/widgets/limit_sheet.dart';
 
 /// Today tab: count, limit, brain state, streak and per-app counts.
 class TodayScreen extends StatefulWidget {
-  const TodayScreen({super.key, required this.gateway});
+  const TodayScreen({super.key, required this.gateway, this.isActive = true});
 
   final ReelCountGateway gateway;
+
+  /// True while this tab is the visible one.
+  final bool isActive;
 
   @override
   State<TodayScreen> createState() => _TodayScreenState();
@@ -38,6 +41,29 @@ class _TodayScreenState extends State<TodayScreen> {
     super.initState();
     _load();
     _events = widget.gateway.events.listen(_onEvent);
+  }
+
+  @override
+  void didUpdateWidget(TodayScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!oldWidget.isActive && widget.isActive) {
+      _reloadSettings();
+    }
+  }
+
+  /// Refreshes the limit and block switch after a change made in Settings.
+  Future<void> _reloadSettings() async {
+    try {
+      final settings = await widget.gateway.getSettings();
+      if (!mounted) return;
+      setState(() {
+        _limit = settings.limit;
+        _blockEnabled = settings.blockEnabled;
+        _limitHit = settings.blockEnabled && _total >= settings.limit;
+      });
+    } on Exception {
+      // Keep the current values if the reload fails.
+    }
   }
 
   @override

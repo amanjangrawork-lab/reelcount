@@ -5,8 +5,8 @@ import 'package:reelcount/screens/today_screen.dart';
 import 'package:reelcount/services/reelcount_gateway.dart';
 import 'package:reelcount/theme/app_theme.dart';
 
-/// Bottom tab shell. Only the visible tab is built, so every tab loads fresh
-/// data when you open it.
+/// Bottom tab shell. All tabs stay alive, and Today refreshes its settings
+/// when it becomes the visible tab.
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key, required this.gateway});
 
@@ -32,7 +32,7 @@ class _HomeShellState extends State<HomeShell> {
       body: IndexedStack(
         index: _index,
         children: [
-          TodayScreen(gateway: widget.gateway),
+          TodayScreen(gateway: widget.gateway, isActive: _index == 0),
           StatsScreen(gateway: widget.gateway),
           SettingsScreen(gateway: widget.gateway),
         ],
