@@ -23,10 +23,21 @@ class _StatsScreenState extends State<StatsScreen> {
   RangeSummary? _summary;
   String? _error;
 
+  late final StreamSubscription<ReelCountEvent> _events;
+
   @override
   void initState() {
     super.initState();
     _load();
+    _events = widget.gateway.events.listen((event) {
+      if (event is ReelCountedEvent) _load();
+    });
+  }
+
+  @override
+  void dispose() {
+    _events.cancel();
+    super.dispose();
   }
 
   Future<void> _load() async {
