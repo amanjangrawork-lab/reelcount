@@ -76,18 +76,18 @@ class _ReelCountAppState extends State<ReelCountApp> {
         body: switch (_stage) {
           _Stage.loading => const _LoadingView(),
           _Stage.consent => SafeArea(
-              child: _ConsentView(
-                onAccept: () =>
-                    _advance(_firstRun.acceptConsent, _Stage.onboarding),
-              ),
+            child: _ConsentView(
+              onAccept: () =>
+                  _advance(_firstRun.acceptConsent, _Stage.onboarding),
             ),
+          ),
           _Stage.onboarding => SafeArea(
-              child: OnboardingScreen(
-                gateway: _gateway,
-                onContinue: () =>
-                    _advance(_firstRun.finishOnboarding, _Stage.app),
-              ),
+            child: OnboardingScreen(
+              gateway: _gateway,
+              onContinue: () =>
+                  _advance(_firstRun.finishOnboarding, _Stage.app),
             ),
+          ),
           _Stage.app => HomeShell(gateway: _gateway),
         },
       ),
@@ -159,12 +159,9 @@ class _ConsentView extends StatelessWidget {
           child: Text(
             '• No internet permission at all.\n'
             '• No analytics, ads or trackers.\n'
-            '• Counts are stored in a local database you can wipe at any time.',
-            style: TextStyle(
-              color: AppColors.muted,
-              fontSize: 14,
-              height: 1.6,
-            ),
+            '• Counts are stored in a local database on this phone. '
+            'Uninstalling the app deletes them.',
+            style: TextStyle(color: AppColors.muted, fontSize: 14, height: 1.6),
           ),
         ),
         const SizedBox(height: Spacing.lg),

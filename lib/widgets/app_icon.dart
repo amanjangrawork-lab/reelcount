@@ -45,11 +45,8 @@ class AppIcon extends StatelessWidget {
         height: size,
         fit: BoxFit.cover,
         gaplessPlayback: true,
-        errorBuilder: (context, error, stack) => Container(
-          width: size,
-          height: size,
-          color: AppColors.underlay,
-        ),
+        errorBuilder: (context, error, stack) =>
+            Container(width: size, height: size, color: AppColors.underlay),
       ),
     );
   }

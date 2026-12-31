@@ -1,7 +1,10 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 const String _consentKey = 'reelcount.consent.v1';
+const String _consentAtKey = 'reelcount.consent.at';
+const String _consentVersionKey = 'reelcount.consent.version';
 const String _onboardedKey = 'reelcount.onboarded.v1';
+const String _consentVersion = 'v1';
 
 /// First-run flags. An interface so tests use an in-memory store.
 abstract interface class FirstRunStore {
@@ -23,6 +26,8 @@ class PrefsFirstRunStore implements FirstRunStore {
   Future<void> acceptConsent() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_consentKey, 'accepted');
+    await prefs.setInt(_consentAtKey, DateTime.now().millisecondsSinceEpoch);
+    await prefs.setString(_consentVersionKey, _consentVersion);
   }
 
   @override

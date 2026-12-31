@@ -19,7 +19,9 @@ void main() {
     );
   }
 
-  testWidgets('fresh install: loading -> consent -> onboarding', (tester) async {
+  testWidgets('fresh install: loading -> consent -> onboarding', (
+    tester,
+  ) async {
     await pumpApp(tester);
 
     // First frame is the loading stage.
@@ -27,7 +29,10 @@ void main() {
 
     await tester.pumpAndSettle();
     expect(find.text('Before we start'), findsOneWidget);
-    expect(find.textContaining('No internet permission at all.'), findsOneWidget);
+    expect(
+      find.textContaining('No internet permission at all.'),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('I understand, continue'));
     await tester.pumpAndSettle();
@@ -37,8 +42,9 @@ void main() {
     expect(gateway.calls, contains('requestNotificationPermission'));
   });
 
-  testWidgets('onboarding Continue stays disabled until accessibility is on',
-      (tester) async {
+  testWidgets('onboarding Continue stays disabled until accessibility is on', (
+    tester,
+  ) async {
     store.consent = true;
     await pumpApp(tester);
     await tester.pumpAndSettle();
@@ -63,8 +69,9 @@ void main() {
     expect(tester.widget<FilledButton>(continueButton).onPressed, isNull);
   });
 
-  testWidgets('onboarding Continue opens the tab shell when access is on',
-      (tester) async {
+  testWidgets('onboarding Continue opens the tab shell when access is on', (
+    tester,
+  ) async {
     store.consent = true;
     gateway.accessibilityEnabled = true;
     await pumpApp(tester);
@@ -95,8 +102,9 @@ void main() {
     expect(find.text('Before we start'), findsNothing);
   });
 
-  testWidgets('a failed flag read leaves the user on the consent screen',
-      (tester) async {
+  testWidgets('a failed flag read leaves the user on the consent screen', (
+    tester,
+  ) async {
     store.failReads = true;
     await pumpApp(tester);
     await tester.pumpAndSettle();

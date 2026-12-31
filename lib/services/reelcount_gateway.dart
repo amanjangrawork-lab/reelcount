@@ -56,10 +56,12 @@ class NativeReelCountGateway implements ReelCountGateway {
     this.eventChannel = _defaultEvents,
   });
 
-  static const MethodChannel _defaultMethods =
-      MethodChannel('com.reelcount/native');
-  static const EventChannel _defaultEvents =
-      EventChannel('com.reelcount/events');
+  static const MethodChannel _defaultMethods = MethodChannel(
+    'com.reelcount/native',
+  );
+  static const EventChannel _defaultEvents = EventChannel(
+    'com.reelcount/events',
+  );
 
   /// Shared instance for the app. Tests build their own fake gateway.
   static final NativeReelCountGateway instance = NativeReelCountGateway();
@@ -129,8 +131,9 @@ class NativeReelCountGateway implements ReelCountGateway {
 
   @override
   Future<List<DailyTotal>> getDailyTotals(int days) async {
-    final raw =
-        await methodChannel.invokeMethod<Object?>('getDailyTotals', {'days': days});
+    final raw = await methodChannel.invokeMethod<Object?>('getDailyTotals', {
+      'days': days,
+    });
     if (raw is! List<Object?>) return const <DailyTotal>[];
     return raw
         .whereType<Map<Object?, Object?>>()
@@ -140,8 +143,9 @@ class NativeReelCountGateway implements ReelCountGateway {
 
   @override
   Future<RangeSummary> getRangeSummary(int days) async {
-    final raw = await methodChannel
-        .invokeMethod<Object?>('getRangeSummary', {'days': days});
+    final raw = await methodChannel.invokeMethod<Object?>('getRangeSummary', {
+      'days': days,
+    });
     return RangeSummary.fromMap(raw is Map<Object?, Object?> ? raw : const {});
   }
 
@@ -154,21 +158,16 @@ class NativeReelCountGateway implements ReelCountGateway {
       methodChannel.invokeMethod<void>('setBlockEnabled', {'enabled': enabled});
 
   @override
-  Future<void> setOverlayEnabled(bool enabled) =>
-      methodChannel.invokeMethod<void>('setOverlayEnabled', {'enabled': enabled});
+  Future<void> setOverlayEnabled(bool enabled) => methodChannel
+      .invokeMethod<void>('setOverlayEnabled', {'enabled': enabled});
 
   @override
-  Future<void> setPerAppEnabled(String pkg, bool enabled) =>
-      methodChannel.invokeMethod<void>('setPerAppEnabled', {
-        'pkg': pkg,
-        'enabled': enabled,
-      });
+  Future<void> setPerAppEnabled(String pkg, bool enabled) => methodChannel
+      .invokeMethod<void>('setPerAppEnabled', {'pkg': pkg, 'enabled': enabled});
 
   @override
-  Future<void> setAllDayLockUntil(int epochMillis) =>
-      methodChannel.invokeMethod<void>('setAllDayLockUntil', {
-        'epochMillis': epochMillis,
-      });
+  Future<void> setAllDayLockUntil(int epochMillis) => methodChannel
+      .invokeMethod<void>('setAllDayLockUntil', {'epochMillis': epochMillis});
 
   @override
   Future<ReelCountSettings> getSettings() async {
@@ -181,8 +180,9 @@ class NativeReelCountGateway implements ReelCountGateway {
 
   @override
   Future<bool> isAccessibilityServiceEnabled() async {
-    final value =
-        await methodChannel.invokeMethod<bool>('isAccessibilityServiceEnabled');
+    final value = await methodChannel.invokeMethod<bool>(
+      'isAccessibilityServiceEnabled',
+    );
     return value ?? false;
   }
 
@@ -192,8 +192,9 @@ class NativeReelCountGateway implements ReelCountGateway {
 
   @override
   Future<bool> isOverlayPermissionGranted() async {
-    final value =
-        await methodChannel.invokeMethod<bool>('isOverlayPermissionGranted');
+    final value = await methodChannel.invokeMethod<bool>(
+      'isOverlayPermissionGranted',
+    );
     return value ?? false;
   }
 
@@ -203,14 +204,17 @@ class NativeReelCountGateway implements ReelCountGateway {
 
   @override
   Future<bool> areNotificationsEnabled() async {
-    final value = await methodChannel.invokeMethod<bool>('areNotificationsEnabled');
+    final value = await methodChannel.invokeMethod<bool>(
+      'areNotificationsEnabled',
+    );
     return value ?? false;
   }
 
   @override
   Future<bool> requestNotificationPermission() async {
-    final value =
-        await methodChannel.invokeMethod<bool>('requestNotificationPermission');
+    final value = await methodChannel.invokeMethod<bool>(
+      'requestNotificationPermission',
+    );
     return value ?? false;
   }
 }

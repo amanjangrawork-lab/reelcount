@@ -12,9 +12,9 @@ void main() {
   void answer(Object? Function(MethodCall call) handler) {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
-      calls.add(call);
-      return handler(call);
-    });
+          calls.add(call);
+          return handler(call);
+        });
   }
 
   tearDown(() {
@@ -33,14 +33,16 @@ void main() {
   });
 
   test('getSettings parses the native map', () async {
-    answer((call) => {
-          'limit': 120,
-          'blockEnabled': true,
-          'overlayEnabled': false,
-          'allDayLockUntil': 0,
-          'lockedNow': false,
-          'perAppEnabled': {'com.instagram.android': false},
-        });
+    answer(
+      (call) => {
+        'limit': 120,
+        'blockEnabled': true,
+        'overlayEnabled': false,
+        'allDayLockUntil': 0,
+        'lockedNow': false,
+        'perAppEnabled': {'com.instagram.android': false},
+      },
+    );
     final settings = await NativeReelCountGateway().getSettings();
 
     expect(settings.limit, 120);
@@ -65,26 +67,30 @@ void main() {
   });
 
   test('getDailyTotals reads a list of maps', () async {
-    answer((call) => [
-          {'label': '22', 'total': 40},
-          {'label': '23', 'total': 55},
-        ]);
+    answer(
+      (call) => [
+        {'label': '22', 'total': 40},
+        {'label': '23', 'total': 55},
+      ],
+    );
     final days = await NativeReelCountGateway().getDailyTotals(7);
 
     expect(calls.single.arguments, {'days': 7});
     expect(days.map((day) => day.total), [40, 55]);
   });
 
-  test('getTrackedApps falls back to known names when the call fails',
-      () async {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(channel, (call) async {
-      throw PlatformException(code: 'boom');
-    });
-    final apps = await NativeReelCountGateway().getTrackedApps();
+  test(
+    'getTrackedApps falls back to known names when the call fails',
+    () async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (call) async {
+            throw PlatformException(code: 'boom');
+          });
+      final apps = await NativeReelCountGateway().getTrackedApps();
 
-    expect(apps, isNotEmpty);
-    expect(apps.first.pkg, trackedApps.first.pkg);
-    expect(apps.first.name, trackedApps.first.name);
-  });
+      expect(apps, isNotEmpty);
+      expect(apps.first.pkg, trackedApps.first.pkg);
+      expect(apps.first.name, trackedApps.first.name);
+    },
+  );
 }

@@ -8,9 +8,12 @@ import 'package:reelcount/widgets/charts.dart';
 
 /// Stats tab: 7-day bars, 30-day line and per-app donut.
 class StatsScreen extends StatefulWidget {
-  const StatsScreen({super.key, required this.gateway});
+  const StatsScreen({super.key, required this.gateway, this.isActive = true});
 
   final ReelCountGateway gateway;
+
+  /// True while this tab is the visible one.
+  final bool isActive;
 
   @override
   State<StatsScreen> createState() => _StatsScreenState();
@@ -22,6 +25,7 @@ class _StatsScreenState extends State<StatsScreen> {
   List<TrackedAppInfo> _apps = const [];
   RangeSummary? _summary;
   String? _error;
+  bool _pendingRefresh = false;
 
   late final StreamSubscription<ReelCountEvent> _events;
 
@@ -30,8 +34,22 @@ class _StatsScreenState extends State<StatsScreen> {
     super.initState();
     _load();
     _events = widget.gateway.events.listen((event) {
-      if (event is ReelCountedEvent) _load();
+      if (event is! ReelCountedEvent) return;
+      if (widget.isActive) {
+        _load();
+      } else {
+        _pendingRefresh = true;
+      }
     });
+  }
+
+  @override
+  void didUpdateWidget(StatsScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!oldWidget.isActive && widget.isActive && _pendingRefresh) {
+      _pendingRefresh = false;
+      _load();
+    }
   }
 
   @override
@@ -122,12 +140,9 @@ class _StatsScreenState extends State<StatsScreen> {
                   summary == null
                       ? 'No data yet'
                       : '${summary.total} reels · average '
-                          '${summary.averagePerDay}/day · best day '
-                          '${summary.bestDay}',
-                  style: const TextStyle(
-                    color: AppColors.muted,
-                    fontSize: 12,
-                  ),
+                            '${summary.averagePerDay}/day · best day '
+                            '${summary.bestDay}',
+                  style: const TextStyle(color: AppColors.muted, fontSize: 12),
                 ),
               ],
             ),

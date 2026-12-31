@@ -7,9 +7,9 @@ import 'package:reelcount/theme/app_theme.dart';
 import 'support/fake_gateway.dart';
 
 List<DailyTotal> _goodDays() => [
-      for (var index = 0; index < 8; index++)
-        DailyTotal(label: '$index', total: 40),
-    ];
+  for (var index = 0; index < 8; index++)
+    DailyTotal(label: '$index', total: 40),
+];
 
 void main() {
   late FakeGateway gateway;
@@ -17,7 +17,10 @@ void main() {
   setUp(() {
     gateway = FakeGateway()
       ..todayCount = 45
-      ..perAppCounts = {'com.instagram.android': 45, 'com.google.android.youtube': 0}
+      ..perAppCounts = {
+        'com.instagram.android': 45,
+        'com.google.android.youtube': 0,
+      }
       ..settings = ReelCountSettings.defaults.copyWith(
         limit: 100,
         blockEnabled: true,
@@ -36,8 +39,9 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('shows the count, limit line, brain state and streak',
-      (tester) async {
+  testWidgets('shows the count, limit line, brain state and streak', (
+    tester,
+  ) async {
     await pumpToday(tester);
 
     expect(find.text('REELS TODAY'), findsOneWidget);
@@ -47,8 +51,9 @@ void main() {
     expect(find.text('🔥 7 days in a row under your limit'), findsOneWidget);
   });
 
-  testWidgets('lists installed apps with their counts, highest first',
-      (tester) async {
+  testWidgets('lists installed apps with their counts, highest first', (
+    tester,
+  ) async {
     await pumpToday(tester);
 
     expect(find.text('Instagram'), findsOneWidget);
@@ -69,8 +74,9 @@ void main() {
     expect(find.textContaining('in a row under your limit'), findsNothing);
   });
 
-  testWidgets('limit sheet saves a new limit through the gateway',
-      (tester) async {
+  testWidgets('limit sheet saves a new limit through the gateway', (
+    tester,
+  ) async {
     await pumpToday(tester);
 
     await tester.tap(find.textContaining('daily limit'));
@@ -85,8 +91,10 @@ void main() {
     expect(gateway.calls, contains('setLimit'));
     expect(gateway.settings.limit, lessThan(100));
     expect(gateway.settings.limit, greaterThanOrEqualTo(10));
-    expect(find.textContaining('of ${gateway.settings.limit} daily limit'),
-        findsOneWidget);
+    expect(
+      find.textContaining('of ${gateway.settings.limit} daily limit'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('shows a snackbar when saving the limit fails', (tester) async {
@@ -103,7 +111,9 @@ void main() {
     expect(find.text('Could not save the limit.'), findsOneWidget);
   });
 
-  testWidgets('live event updates the total and per-app counts', (tester) async {
+  testWidgets('live event updates the total and per-app counts', (
+    tester,
+  ) async {
     await pumpToday(tester);
 
     gateway.addEvent(const ReelCountedEvent(46, {'com.instagram.android': 46}));
@@ -112,8 +122,9 @@ void main() {
     expect(find.text('46 of 100 daily limit · change'), findsOneWidget);
   });
 
-  testWidgets('shows the limit reached line when the count hits the limit',
-      (tester) async {
+  testWidgets('shows the limit reached line when the count hits the limit', (
+    tester,
+  ) async {
     gateway.todayCount = 100;
     await pumpToday(tester);
 

@@ -8,9 +8,9 @@ import 'package:reelcount/widgets/charts.dart';
 import 'support/fake_gateway.dart';
 
 List<DailyTotal> _days(int count, int total) => [
-      for (var index = 0; index < count; index++)
-        DailyTotal(label: 'D$index', total: total + index),
-    ];
+  for (var index = 0; index < count; index++)
+    DailyTotal(label: 'D$index', total: total + index),
+];
 
 void main() {
   late FakeGateway gateway;
@@ -80,8 +80,9 @@ void main() {
     expect(find.text('Facebook'), findsNothing);
   });
 
-  testWidgets('shows the empty donut message when all counts are zero',
-      (tester) async {
+  testWidgets('shows the empty donut message when all counts are zero', (
+    tester,
+  ) async {
     gateway.summary = const RangeSummary(
       total: 0,
       averagePerDay: 0,

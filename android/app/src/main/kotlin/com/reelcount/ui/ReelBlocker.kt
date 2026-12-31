@@ -7,8 +7,8 @@ import com.reelcount.R
 import com.reelcount.ReelCountEvents
 import com.reelcount.data.CountRepository
 import com.reelcount.data.SettingsRepository
-import com.reelcount.util.TimeUtils
 import com.reelcount.detect.BlockPolicy
+import com.reelcount.util.TimeUtils
 
 /**
  * Enforces the daily limit.
@@ -48,6 +48,9 @@ class ReelBlocker private constructor(context: Context) {
     @Volatile
     private var lastEvaluateAt = 0L
 
+    /** Makes the throttle check and update one atomic step. */
+    private val evaluateLock = Any()
+
     /** Records the current total and emits `onLimitReached` when it is hit. */
     fun onReelCounted(
         pkg: String,
@@ -74,10 +77,12 @@ class ReelBlocker private constructor(context: Context) {
         pkg: String,
     ) {
         val now = System.currentTimeMillis()
-        if (now - lastEvaluateAt < EVALUATE_INTERVAL_MS) {
-            return
+        synchronized(evaluateLock) {
+            if (now - lastEvaluateAt < EVALUATE_INTERVAL_MS) {
+                return
+            }
+            lastEvaluateAt = now
         }
-        lastEvaluateAt = now
 
         val settings = settingsRepo.current()
         val total = currentTotal(now)

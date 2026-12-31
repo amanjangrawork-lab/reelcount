@@ -32,7 +32,8 @@ class ReelCountWidget : AppWidgetProvider() {
     ) {
         // Painting needs a database read, which must not block the receiver.
         val pending = goAsync()
-        scope.launch {
+        // A short-lived scope per call: no long-lived job is kept alive.
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
             try {
                 val total = CountRepository.get(context).todayTotal()
                 paint(context, total)
@@ -47,12 +48,10 @@ class ReelCountWidget : AppWidgetProvider() {
     companion object {
         private const val TAG = "ReelCountWidget"
 
-        private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-
         /** Reads today's total in the background and repaints every widget. */
         fun refresh(context: Context) {
             val appContext = context.applicationContext
-            scope.launch {
+            CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
                 try {
                     paint(appContext, CountRepository.get(appContext).todayTotal())
                 } catch (error: Exception) {

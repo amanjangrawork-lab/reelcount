@@ -20,6 +20,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicLong
 
 /**
  * Counts Reels and Shorts.
@@ -56,12 +57,13 @@ class ReelCountAccessibilityService : AccessibilityService() {
     private val lastCountAt = HashMap<String, Long>()
 
     /** Last time a block evaluation was launched, to avoid a coroutine per event. */
-    @Volatile
-    private var lastBlockEvaluateAt = 0L
+    private val lastBlockEvaluateAt = AtomicLong(0L)
 
     /** Uptime of the last full tree search, to keep traversal off most events. */
-    @Volatile
-    private var lastTreeSearchAt = 0L
+    private val lastTreeSearchAt = AtomicLong(0L)
+
+    /** Uptime of the last pill reload, to avoid a database read per window change. */
+    private val lastPillRefreshAt = AtomicLong(0L)
 
     override fun onServiceConnected() {
         super.onServiceConnected()
@@ -183,10 +185,13 @@ class ReelCountAccessibilityService : AccessibilityService() {
         root: AccessibilityNodeInfo?,
         now: Long,
     ) {
-        if (now - lastTreeSearchAt < TREE_SEARCH_INTERVAL_MS) {
+        val previousSearch = lastTreeSearchAt.get()
+        if (now - previousSearch < TREE_SEARCH_INTERVAL_MS) {
             return
         }
-        lastTreeSearchAt = now
+        if (!lastTreeSearchAt.compareAndSet(previousSearch, now)) {
+            return
+        }
 
         if (!hasReelNode(root ?: rootInActiveWindow, ids)) {
             if (reelModeSince > 0L && now - lastReelSeenAt > REEL_MODE_GRACE_MS) {
@@ -242,10 +247,13 @@ class ReelCountAccessibilityService : AccessibilityService() {
 
     private fun maybeBlock(pkg: String) {
         val now = System.currentTimeMillis()
-        if (now - lastBlockEvaluateAt < 1_000L) {
+        val previous = lastBlockEvaluateAt.get()
+        if (now - previous < 1_000L) {
             return
         }
-        lastBlockEvaluateAt = now
+        if (!lastBlockEvaluateAt.compareAndSet(previous, now)) {
+            return
+        }
         scope.launch {
             try {
                 ReelBlocker.get(applicationContext).evaluateBlock(this@ReelCountAccessibilityService, pkg)
@@ -257,6 +265,14 @@ class ReelCountAccessibilityService : AccessibilityService() {
 
     /** Loads today's total and shows the floating counter for this session. */
     private fun refreshPill() {
+        val now = SystemClock.uptimeMillis()
+        val previous = lastPillRefreshAt.get()
+        if (now - previous < PILL_REFRESH_INTERVAL_MS) {
+            return
+        }
+        if (!lastPillRefreshAt.compareAndSet(previous, now)) {
+            return
+        }
         scope.launch {
             runCatching { OverlayManager.get(applicationContext).refreshFromSettings() }
                 .onFailure { Log.w(TAG, "Could not show counter", it) }
@@ -373,5 +389,8 @@ class ReelCountAccessibilityService : AccessibilityService() {
 
         /** Minimum gap between full tree searches. */
         const val TREE_SEARCH_INTERVAL_MS = 250L
+
+        /** Minimum gap between pill reloads on window changes. */
+        const val PILL_REFRESH_INTERVAL_MS = 1_000L
     }
 }

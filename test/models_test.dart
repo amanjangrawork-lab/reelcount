@@ -11,10 +11,7 @@ void main() {
 
     test('falls back to zero for a missing or wrong total', () {
       expect(DailyTotal.fromMap(const <Object?, Object?>{}).total, 0);
-      expect(
-        DailyTotal.fromMap({'label': 7, 'total': 'many'}).total,
-        0,
-      );
+      expect(DailyTotal.fromMap({'label': 7, 'total': 'many'}).total, 0);
       expect(DailyTotal.fromMap({'label': 7}).label, '7');
     });
   });
@@ -89,9 +86,10 @@ void main() {
     });
 
     test('maps a block state payload', () {
-      final event = eventFromPlatform(
-        {'event': 'blockStateChanged', 'blocked': true},
-      );
+      final event = eventFromPlatform({
+        'event': 'blockStateChanged',
+        'blocked': true,
+      });
       expect(event, isA<BlockStateEvent>());
       expect((event as BlockStateEvent).blocked, isTrue);
     });

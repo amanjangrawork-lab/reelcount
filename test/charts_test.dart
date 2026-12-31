@@ -13,8 +13,9 @@ void main() {
     );
   }
 
-  testWidgets('BarChart draws one bar per value and every label',
-      (tester) async {
+  testWidgets('BarChart draws one bar per value and every label', (
+    tester,
+  ) async {
     await pump(
       tester,
       const SizedBox(
@@ -32,8 +33,9 @@ void main() {
     }
   });
 
-  testWidgets('BarChart scales bars to the max and keeps zero bars visible',
-      (tester) async {
+  testWidgets('BarChart scales bars to the max and keeps zero bars visible', (
+    tester,
+  ) async {
     await pump(
       tester,
       const BarChart(values: [10, 40, 0], labels: ['a', 'b', 'c']),
@@ -48,21 +50,20 @@ void main() {
     expect(factors[2], 0.02);
   });
 
-  testWidgets('BarChart handles an empty value list without crashing',
-      (tester) async {
+  testWidgets('BarChart handles an empty value list without crashing', (
+    tester,
+  ) async {
     await pump(tester, const BarChart(values: [], labels: []));
 
     expect(find.byType(FractionallySizedBox), findsNothing);
   });
 
-  testWidgets('LineChart paints with data, one point and no points',
-      (tester) async {
+  testWidgets('LineChart paints with data, one point and no points', (
+    tester,
+  ) async {
     await pump(
       tester,
-      const SizedBox(
-        width: 360,
-        child: LineChart(values: [10, 40, 20, 35]),
-      ),
+      const SizedBox(width: 360, child: LineChart(values: [10, 40, 20, 35])),
     );
     expect(find.byType(CustomPaint), findsWidgets);
     expect(tester.takeException(), isNull);
@@ -80,8 +81,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('DonutChart shows legend values and drops zero slices',
-      (tester) async {
+  testWidgets('DonutChart shows legend values and drops zero slices', (
+    tester,
+  ) async {
     await pump(
       tester,
       const SizedBox(
@@ -116,8 +118,9 @@ void main() {
     expect(swatches, [chartPalette[0], chartPalette[1]]);
   });
 
-  testWidgets('DonutChart says so when there is nothing to show',
-      (tester) async {
+  testWidgets('DonutChart says so when there is nothing to show', (
+    tester,
+  ) async {
     await pump(
       tester,
       const SizedBox(

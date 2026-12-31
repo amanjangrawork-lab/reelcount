@@ -177,9 +177,9 @@ ReelCountEvent? eventFromPlatform(Object? raw) {
   if (raw is! Map<Object?, Object?>) return null;
   return switch (raw['event']) {
     'reelCounted' => ReelCountedEvent(
-        _int(raw['total']),
-        _counts(raw['perApp']),
-      ),
+      _int(raw['total']),
+      _counts(raw['perApp']),
+    ),
     'limitReached' => LimitReachedEvent(_int(raw['total'])),
     'blockStateChanged' => BlockStateEvent(_bool(raw['blocked'])),
     _ => null,

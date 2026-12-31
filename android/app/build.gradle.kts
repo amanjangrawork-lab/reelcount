@@ -56,6 +56,10 @@ android {
         }
     }
 
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
+
     buildTypes {
         release {
             signingConfig =
@@ -101,6 +105,11 @@ dependencies {
     // implementation is supplied for tests that cover the per-app JSON encoding.
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
+
+    // Room DAO tests run on the JVM with Robolectric, so no device is needed.
+    testImplementation("androidx.room:room-testing:2.8.5")
+    testImplementation("androidx.test:core:1.7.0")
+    testImplementation("org.robolectric:robolectric:4.16")
 }
 
 // Room schema export: committed under android/app/schemas so migrations can be

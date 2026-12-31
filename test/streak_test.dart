@@ -3,9 +3,9 @@ import 'package:reelcount/models/models.dart';
 import 'package:reelcount/utils/streak.dart';
 
 List<DailyTotal> _days(List<int> totals) => [
-      for (var index = 0; index < totals.length; index++)
-        DailyTotal(label: '$index', total: totals[index]),
-    ];
+  for (var index = 0; index < totals.length; index++)
+    DailyTotal(label: '$index', total: totals[index]),
+];
 
 void main() {
   test('counts the days under the limit, leaving out today', () {

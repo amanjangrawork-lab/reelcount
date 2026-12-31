@@ -33,6 +33,7 @@ class _TodayScreenState extends State<TodayScreen> {
   bool _limitHit = false;
   int _streak = 0;
   String? _error;
+  bool _pendingRefresh = false;
 
   late final StreamSubscription<ReelCountEvent> _events;
 
@@ -47,7 +48,12 @@ class _TodayScreenState extends State<TodayScreen> {
   void didUpdateWidget(TodayScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!oldWidget.isActive && widget.isActive) {
-      _reloadSettings();
+      if (_pendingRefresh) {
+        _pendingRefresh = false;
+        _load();
+      } else {
+        _reloadSettings();
+      }
     }
   }
 
@@ -74,6 +80,11 @@ class _TodayScreenState extends State<TodayScreen> {
 
   void _onEvent(ReelCountEvent event) {
     if (!mounted) return;
+    // Hidden tabs do not rebuild; they catch up when they become visible.
+    if (!widget.isActive) {
+      _pendingRefresh = true;
+      return;
+    }
     switch (event) {
       case ReelCountedEvent(:final total, :final perApp):
         setState(() {

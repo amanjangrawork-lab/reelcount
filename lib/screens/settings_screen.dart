@@ -204,8 +204,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _applyLock(_LockPreset preset) async {
     final now = DateTime.now();
     final until = switch (preset.minutes) {
-      -1 => DateTime(now.year, now.month, now.day, 23, 59, 59, 999)
-          .millisecondsSinceEpoch,
+      -1 => DateTime(
+        now.year,
+        now.month,
+        now.day,
+        23,
+        59,
+        59,
+        999,
+      ).millisecondsSinceEpoch,
       0 => 0,
       final minutes => now.millisecondsSinceEpoch + minutes * 60000,
     };
@@ -240,10 +247,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       setState(() => _notificationsOn = granted);
     } on Exception {
       if (!mounted) return;
-      _showMessage(
-        'Could not ask for notification permission.',
-        isError: true,
-      );
+      _showMessage('Could not ask for notification permission.', isError: true);
     }
   }
 
@@ -362,7 +366,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             children: [
               _SwitchRow(
                 title: 'Block when limit is reached',
-                hint: 'Steps out of Reels and Shorts with a full-screen '
+                hint:
+                    'Steps out of Reels and Shorts with a full-screen '
                     'reminder.',
                 value: settings.blockEnabled,
                 onChanged: (value) => _save(
@@ -373,7 +378,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const Divider(height: Spacing.md, color: AppColors.border),
               _SwitchRow(
                 title: 'Floating counter',
-                hint: "A draggable pill with today's count. Tap it for the "
+                hint:
+                    "A draggable pill with today's count. Tap it for the "
                     'per-app breakdown.',
                 value: settings.overlayEnabled,
                 onChanged: (value) => _save(
@@ -569,11 +575,10 @@ class _LockChip extends StatelessWidget {
         child: InkWell(
           borderRadius: BorderRadius.circular(Radii.small),
           onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: Spacing.md,
-              vertical: Spacing.sm,
-            ),
+          child: Container(
+            height: 48,
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: Spacing.md),
             child: Text(
               label,
               style: TextStyle(

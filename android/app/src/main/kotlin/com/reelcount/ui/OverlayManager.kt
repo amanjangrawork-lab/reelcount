@@ -314,6 +314,12 @@ class OverlayManager private constructor(context: Context) {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
                 setPadding(dp(16), dp(9), dp(16), dp(9))
+                minimumHeight = dp(48)
+                isClickable = true
+                isFocusable = true
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+                contentDescription = "0 reels"
+                setOnClickListener { toggleExpanded() }
                 background =
                     GradientDrawable().apply {
                         cornerRadius = dp(24).toFloat()
@@ -363,10 +369,26 @@ class OverlayManager private constructor(context: Context) {
         if (!expanded) {
             detail.visibility = View.GONE
             detail.text = ""
+            updatePillDescription()
             return
         }
         detail.visibility = View.VISIBLE
         detail.text = breakdownText()
+        updatePillDescription()
+    }
+
+    /** Spoken label for the pill, so TalkBack can read and toggle it. */
+    private fun updatePillDescription() {
+        val description =
+            buildString {
+                append("$lastTotal reels")
+                if (limitReached) append(", daily limit reached")
+                if (expanded) append(". ${breakdownText().replace("\n", ", ")}")
+                append(". Double tap to ")
+                append(if (expanded) "hide" else "show")
+                append(" per-app details.")
+            }
+        pill?.contentDescription = description
     }
 
     private fun breakdownText(): String {
@@ -447,7 +469,7 @@ class OverlayManager private constructor(context: Context) {
                             .putInt(KEY_Y, params.y)
                             .apply()
                     } else if (event.eventTime - event.downTime < TAP_TIMEOUT_MS) {
-                        toggleExpanded()
+                        view.performClick()
                     }
                     return true
                 }

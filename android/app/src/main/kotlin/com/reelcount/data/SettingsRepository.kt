@@ -27,7 +27,12 @@ class SettingsRepository private constructor(context: Context) {
     private val appContext = context.applicationContext
     private val prefs: SharedPreferences =
         appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    /** Serialises write generations so an older write cannot clear a newer one. */
+    private val generationLock = Any()
+
+    @Volatile
+    private var writeGeneration = 0L
 
     @Volatile
     private var cached: ReelCountSettings = readFromPrefs(prefs)
@@ -107,8 +112,19 @@ class SettingsRepository private constructor(context: Context) {
         // Mark the mirror as pending before launching, so a process death in
         // between cannot make refreshFromDatabase adopt a stale Room row.
         pendingDbWrite = true
-        scope.launch {
-            pendingDbWrite = !mirrorToRoom(snapshot)
+        val generation =
+            synchronized(generationLock) {
+                writeGeneration += 1
+                writeGeneration
+            }
+        // A short-lived scope per write: no long-lived job is kept alive.
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            val ok = mirrorToRoom(snapshot)
+            // Only the newest write may clear the pending flag.
+            val isNewest = synchronized(generationLock) { generation == writeGeneration }
+            if (isNewest) {
+                pendingDbWrite = !ok
+            }
         }
     }
 

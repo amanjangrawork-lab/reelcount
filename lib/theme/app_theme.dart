@@ -6,11 +6,11 @@ abstract final class AppColors {
   static const card = Color(0xFFFFFFFF);
   static const text = Color(0xFF0F172A);
   static const muted = Color(0xFF64748B);
-  static const accent = Color(0xFF22C55E);
+  static const accent = Color(0xFF15803D);
   static const border = Color(0xFFE2E8F0);
-  static const chart = Color(0xFF0EA5E9);
+  static const chart = Color(0xFF0369A1);
   static const underlay = Color(0xFFF1F5F9);
-  static const danger = Color(0xFFEF4444);
+  static const danger = Color(0xFFB91C1C);
   static const onAccent = Color(0xFFFFFFFF);
   static const warningBackground = Color(0xFFFEF3C7);
   static const warningText = Color(0xFF92400E);
@@ -63,21 +63,21 @@ class BrainState {
 BrainState brainState(int total) {
   if (total <= 50) return const BrainState(AppColors.accent, 'Calm', '🟢');
   if (total <= 100) {
-    return const BrainState(Color(0xFFEAB308), 'Warming up', '🟡');
+    return const BrainState(Color(0xFFA16207), 'Warming up', '🟡');
   }
   if (total <= 200) {
-    return const BrainState(Color(0xFFF97316), 'Heavy', '🟠');
+    return const BrainState(Color(0xFFC2410C), 'Heavy', '🟠');
   }
   return const BrainState(AppColors.danger, 'Scroll overload', '🔴');
 }
 
 const List<Color> chartPalette = [
-  Color(0xFF22C55E),
-  Color(0xFF0EA5E9),
-  Color(0xFFF97316),
-  Color(0xFFA855F7),
-  Color(0xFFEF4444),
-  Color(0xFF14B8A6),
+  Color(0xFF15803D),
+  Color(0xFF0369A1),
+  Color(0xFFC2410C),
+  Color(0xFF7E22CE),
+  Color(0xFFB91C1C),
+  Color(0xFF0F766E),
 ];
 
 ThemeData buildTheme() {

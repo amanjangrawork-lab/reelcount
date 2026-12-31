@@ -48,22 +48,20 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Finder rowOf(String label) => find
-      .ancestor(of: find.text(label), matching: find.byType(Row))
-      .first;
+  Finder rowOf(String label) =>
+      find.ancestor(of: find.text(label), matching: find.byType(Row)).first;
 
-  testWidgets('shows the stored limit and the permission states',
-      (tester) async {
+  testWidgets('shows the stored limit and the permission states', (
+    tester,
+  ) async {
     await pumpSettings(tester);
 
     expect(find.text('120 reels'), findsOneWidget);
 
     await scrollTo(tester, 'Permissions');
 
-    Finder statusOf(String label, String value) => find.descendant(
-          of: rowOf(label),
-          matching: find.text(value),
-        );
+    Finder statusOf(String label, String value) =>
+        find.descendant(of: rowOf(label), matching: find.text(value));
 
     expect(statusOf('Accessibility Service', 'On'), findsOneWidget);
     expect(statusOf('Draw over other apps', 'On'), findsOneWidget);
@@ -71,8 +69,9 @@ void main() {
     expect(find.widgetWithText(TextButton, 'Allow'), findsOneWidget);
   });
 
-  testWidgets('switching the floating counter off saves the change',
-      (tester) async {
+  testWidgets('switching the floating counter off saves the change', (
+    tester,
+  ) async {
     await pumpSettings(tester);
 
     await tester.tap(
@@ -128,13 +127,13 @@ void main() {
     await pumpSettings(tester);
 
     await scrollTo(tester, 'Apps to count');
-    expect(gateway.settings.isAppEnabled('com.google.android.youtube'), isFalse);
+    expect(
+      gateway.settings.isAppEnabled('com.google.android.youtube'),
+      isFalse,
+    );
 
     await tester.tap(
-      find.descendant(
-        of: rowOf('YouTube'),
-        matching: find.byType(Switch),
-      ),
+      find.descendant(of: rowOf('YouTube'), matching: find.byType(Switch)),
     );
     await tester.pumpAndSettle();
 
@@ -142,8 +141,9 @@ void main() {
     expect(gateway.settings.isAppEnabled('com.google.android.youtube'), isTrue);
   });
 
-  testWidgets('a lock preset saves the end time and reports success',
-      (tester) async {
+  testWidgets('a lock preset saves the end time and reports success', (
+    tester,
+  ) async {
     await pumpSettings(tester);
 
     await scrollTo(tester, '30 min');
@@ -163,8 +163,9 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('shows the lock countdown and can end the lock early',
-      (tester) async {
+  testWidgets('shows the lock countdown and can end the lock early', (
+    tester,
+  ) async {
     gateway.settings = gateway.settings.copyWith(
       allDayLockUntil: DateTime.now()
           .add(const Duration(minutes: 30))
@@ -211,8 +212,9 @@ void main() {
     );
   });
 
-  testWidgets('revoking access asks first, then opens Android settings',
-      (tester) async {
+  testWidgets('revoking access asks first, then opens Android settings', (
+    tester,
+  ) async {
     await pumpSettings(tester);
     await scrollTo(tester, 'Revoke Accessibility access');
 
@@ -232,8 +234,9 @@ void main() {
     expect(gateway.calls, contains('openAccessibilitySettings'));
   });
 
-  testWidgets('a failed save shows a message and reloads the settings',
-      (tester) async {
+  testWidgets('a failed save shows a message and reloads the settings', (
+    tester,
+  ) async {
     await pumpSettings(tester);
     gateway.fail = true;
 
@@ -249,8 +252,7 @@ void main() {
     expect(find.text('Could not save that setting.'), findsOneWidget);
   });
 
-  testWidgets('shows an error when settings cannot be loaded',
-      (tester) async {
+  testWidgets('shows an error when settings cannot be loaded', (tester) async {
     gateway.fail = true;
     await pumpSettings(tester);
 

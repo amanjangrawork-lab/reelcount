@@ -21,63 +21,73 @@ class BarChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final maxValue = values.isEmpty ? 1 : math.max(1, values.reduce(math.max));
+    final summary = [
+      for (var index = 0; index < values.length; index++)
+        '${index < labels.length ? labels[index] : ''}: ${values[index]}',
+    ].join(', ');
 
-    return Column(
-      children: [
-        Container(
-          height: height,
-          padding: const EdgeInsets.symmetric(
-            horizontal: Spacing.sm + Spacing.xs,
-            vertical: Spacing.sm + Spacing.xs,
-          ),
-          decoration: BoxDecoration(
-            color: AppColors.underlay,
-            borderRadius: BorderRadius.circular(Radii.small),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final value in values)
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: Spacing.xs),
-                    child: Align(
-                      alignment: Alignment.bottomCenter,
-                      child: FractionallySizedBox(
-                        heightFactor: math.max(0.02, value / maxValue),
-                        widthFactor: 1,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: color.withValues(
-                              alpha: value == 0 ? 0.25 : 1,
+    return Semantics(
+      container: true,
+      label: 'Bar chart. $summary',
+      child: Column(
+        children: [
+          Container(
+            height: height,
+            padding: const EdgeInsets.symmetric(
+              horizontal: Spacing.sm + Spacing.xs,
+              vertical: Spacing.sm + Spacing.xs,
+            ),
+            decoration: BoxDecoration(
+              color: AppColors.underlay,
+              borderRadius: BorderRadius.circular(Radii.small),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final value in values)
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: Spacing.xs,
+                      ),
+                      child: Align(
+                        alignment: Alignment.bottomCenter,
+                        child: FractionallySizedBox(
+                          heightFactor: math.max(0.02, value / maxValue),
+                          widthFactor: 1,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: color.withValues(
+                                alpha: value == 0 ? 0.25 : 1,
+                              ),
+                              borderRadius: BorderRadius.circular(6),
                             ),
-                            borderRadius: BorderRadius.circular(6),
                           ),
                         ),
                       ),
                     ),
                   ),
+              ],
+            ),
+          ),
+          const SizedBox(height: Spacing.xs),
+          Row(
+            children: [
+              for (final label in labels)
+                Expanded(
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: AppColors.muted,
+                      fontSize: 10,
+                    ),
+                  ),
                 ),
             ],
           ),
-        ),
-        const SizedBox(height: Spacing.xs),
-        Row(
-          children: [
-            for (final label in labels)
-              Expanded(
-                child: Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: AppColors.muted,
-                    fontSize: 10,
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -97,10 +107,18 @@ class LineChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: height,
-      width: double.infinity,
-      child: CustomPaint(painter: _LinePainter(values, color)),
+    final summary = values.isEmpty
+        ? 'No data'
+        : '${values.length} days, latest ${values.last}, highest '
+              '${values.reduce(math.max)}';
+    return Semantics(
+      container: true,
+      label: 'Line chart. $summary.',
+      child: SizedBox(
+        height: height,
+        width: double.infinity,
+        child: CustomPaint(painter: _LinePainter(values, color)),
+      ),
     );
   }
 }
@@ -140,9 +158,7 @@ class _LinePainter extends CustomPainter {
     double y(int index) =>
         baseline - (values[index] / maxValue) * (baseline - top);
 
-    final points = [
-      for (var i = 0; i < values.length; i++) Offset(x(i), y(i)),
-    ];
+    final points = [for (var i = 0; i < values.length; i++) Offset(x(i), y(i))];
 
     final area = Path()..moveTo(points.first.dx, points.first.dy);
     for (final point in points.skip(1)) {
@@ -201,7 +217,13 @@ class DonutChart extends StatelessWidget {
           SizedBox(
             width: size,
             height: size,
-            child: CustomPaint(painter: _DonutPainter(data, total)),
+            child: Semantics(
+              container: true,
+              label: data.isEmpty
+                  ? 'Donut chart. No reels in this range.'
+                  : 'Donut chart. ${data.map((slice) => '${slice.label}: ${slice.value}').join(', ')}.',
+              child: CustomPaint(painter: _DonutPainter(data, total)),
+            ),
           ),
           Expanded(
             child: Padding(
@@ -226,9 +248,9 @@ class DonutChart extends StatelessWidget {
                                     right: Spacing.sm,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: chartPalette[
-                                      index % chartPalette.length
-                                    ],
+                                    color:
+                                        chartPalette[index %
+                                            chartPalette.length],
                                     borderRadius: BorderRadius.circular(5),
                                   ),
                                 ),
@@ -287,8 +309,7 @@ class _DonutPainter extends CustomPainter {
 
     var start = -math.pi / 2;
     for (var index = 0; index < data.length; index++) {
-      final sweep =
-          (total > 0 ? data[index].value / total : 0.0) * 2 * math.pi;
+      final sweep = (total > 0 ? data[index].value / total : 0.0) * 2 * math.pi;
       canvas.drawArc(
         Rect.fromCircle(center: center, radius: radius),
         start,
