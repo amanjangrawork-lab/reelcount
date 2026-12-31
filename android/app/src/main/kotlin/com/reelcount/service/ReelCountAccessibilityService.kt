@@ -130,8 +130,9 @@ class ReelCountAccessibilityService : AccessibilityService() {
             }
 
             AccessibilityEvent.TYPE_VIEW_SCROLLED -> {
-                observeReelContainer(ids, target.source ?: rootInActiveWindow, now)
-                maybeCount(pkg, now)
+                val source = target.source ?: rootInActiveWindow
+                observeReelContainer(ids, source, now)
+                maybeCount(pkg, now, ReelDetector.shortViewId(source?.viewIdResourceName))
             }
         }
 
@@ -201,6 +202,7 @@ class ReelCountAccessibilityService : AccessibilityService() {
     private fun maybeCount(
         pkg: String,
         now: Long,
+        viewId: String?,
     ) {
         if (reelModeSince == 0L) {
             return
@@ -208,11 +210,12 @@ class ReelCountAccessibilityService : AccessibilityService() {
         if (!ReelDetector.isDwellSatisfied(reelModeSince, now)) {
             return
         }
-        val previous = lastCountAt[pkg] ?: 0L
+        val key = if (viewId == null) pkg else "$pkg/$viewId"
+        val previous = lastCountAt[key] ?: 0L
         if (!ReelDetector.isDebounceSatisfied(previous, now)) {
             return
         }
-        lastCountAt[pkg] = now
+        lastCountAt[key] = now
 
         scope.launch {
             try {
