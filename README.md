@@ -40,10 +40,12 @@ same Room database as the earlier React Native build.
 ```bash
 flutter pub get
 flutter build apk --debug
-flutter build apk --release
+flutter build apk --release --obfuscate --split-debug-info=build/symbols
 ```
 
 The release APK lands in `build/app/outputs/flutter-apk/app-release.apk`.
+The obfuscation flags strip Dart symbol names; keep `build/symbols` private so
+crash traces can be read later.
 To sign it with a private keystore, create `android/keystore.properties`
 (git-ignored) or set the same values as environment variables:
 
@@ -69,17 +71,19 @@ quirks.
 
 ```bash
 flutter analyze
+dart format --output=none --set-exit-if-changed lib test
 flutter test
 flutter build apk --debug
-flutter build apk --release
+flutter build apk --release --obfuscate --split-debug-info=build/symbols
 cd android && ./gradlew :app:testDebugUnitTest
 ```
 
 Dart tests use `FakeGateway` from `test/support/fake_gateway.dart`, so screens,
 charts, models and the consent gate are tested without the platform channel.
 Kotlin JVM unit tests cover the six detection rules, limit clamping and the lock
-window, blocking policy, per-app JSON encoding, the epoch-day helper and the
-tracked-app table. Nothing in either suite requires a device.
+window, blocking policy, per-app JSON encoding, the epoch-day helper, the
+tracked-app table, the Room DAO through Robolectric (in-memory database) and
+the exported schema. Nothing in either suite requires a device.
 
 CI (`.github/workflows/ci.yml`) runs all of the above plus ktlint 1.2.1, and
 checks with `apkanalyzer` that the release APK declares no `INTERNET` permission.
@@ -131,8 +135,9 @@ app-private `SharedPreferences` cache (`reelcount_settings`), plus
 `reelcount_overlay` for the pill position. The cache is plain, not encrypted:
 limits and toggles are not secrets, and the files sit inside the app's private
 storage. Writes update the snapshot and the cache immediately and mirror to Room
-asynchronously under a mutex; startup reloads the snapshot from Room, which stays
-authoritative.
+asynchronously; a write generation marker stops an older write from clearing
+the pending flag of a newer one. Startup reloads the snapshot from Room, which
+stays authoritative.
 
 ## Project layout
 
