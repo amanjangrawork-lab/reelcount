@@ -91,7 +91,9 @@ class NativeReelCountGateway implements ReelCountGateway {
     if (raw is! Map<Object?, Object?>) return <String, int>{};
     return {
       for (final entry in raw.entries)
-        entry.key.toString(): entry.value is int ? entry.value as int : 0,
+        entry.key.toString(): entry.value is num
+            ? (entry.value as num).toInt()
+            : 0,
     };
   }
 
