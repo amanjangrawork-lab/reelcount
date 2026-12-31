@@ -32,7 +32,8 @@ class TrackedAppInfo {
 }
 
 // Platform maps arrive loosely typed, so every field goes through these.
-int _int(Object? value) => value is num ? value.toInt() : 0;
+int _int(Object? value) =>
+    value is int ? value : (value is num ? value.toInt() : 0);
 bool _bool(Object? value) => value == true;
 
 Map<String, int> _counts(Object? raw) {
