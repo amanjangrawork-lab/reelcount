@@ -91,10 +91,11 @@ unchanged.
 
 ### Changed
 
-- Side-load builds are signed with a committed development key
-  (`android/app/reelcount-dev.jks.base64`). CI previously generated a fresh debug
-  keystore on every run, so every build had a different signature and an update
-  refused to install over the previous one.
+- Release builds sign with a private keystore configured in
+  `android/keystore.properties` (git-ignored) or the `storeFile`,
+  `storePassword`, `keyAlias` and `keyPassword` environment variables. The
+  formerly committed development key was removed, so nobody can sign an update
+  with it. Without a configured key, release falls back to debug signing.
 - Builds ship only `arm64-v8a` and `armeabi-v7a`, halving the APK download; the
   x86 emulator ABIs were dead weight on a phone.
 

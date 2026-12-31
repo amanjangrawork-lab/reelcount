@@ -25,11 +25,12 @@ One line per decision. Add the date and the reason.
 - 2026-12-23 — Chart widgets (`BarChart`, `LineChart`, `DonutChart`) copied
   into `lib/widgets/charts.dart` from v1, ported with package imports. Reason:
   parity, and they are already separate widgets, not `_build*` methods.
-- 2026-12-26 — Release builds sign with the committed development key from
-  the v1 repo (`android/app/reelcount-dev.jks.base64`). Reason: same app id and
-  signature as v1, so a v2 release installs over v1 and keeps counts and
-  settings; CI and laptop builds share one identity. A private keystore is still
-  needed before Play Store distribution.
+- 2026-12-31 — Release builds sign with a private keystore configured in
+  `android/keystore.properties` (git-ignored) or the `storeFile`,
+  `storePassword`, `keyAlias` and `keyPassword` environment variables. The
+  committed development key was removed. Reason: a public key in the repo lets
+  anyone sign a fake update. The old v1 signature match is dropped. Without a
+  configured key, release falls back to debug signing.
 - 2026-12-26 — Removed `fallbackToDestructiveMigration()`. Reason: a schema
   change must not wipe counts and settings; Room now throws when a migration is
   missing. Schema is exported to `android/app/schemas`; add a `Migration` to

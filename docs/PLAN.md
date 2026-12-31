@@ -78,8 +78,9 @@ window-state events cleared foreground ownership mid-scroll.
 
 ## M8 — Release readiness
 
-- [x] Release signing key uses the same committed dev key as v1 (a private key
-      is still needed before Play Store distribution).
+- [x] Release signing uses a private keystore from `android/keystore.properties`
+      or environment variables; the committed dev key is removed. Release falls
+      back to debug signing when no key is set.
 - [x] Room migration setting: `fallbackToDestructiveMigration()` removed;
       missing migrations now fail instead of wiping data.
 - [x] README, BUILD_CHECKLIST, CHANGELOG, CONTRIBUTING, PRIVACY and docs
