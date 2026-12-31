@@ -20,7 +20,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 
 /**
  * Small persistent service whose only job is a live notification with today's
@@ -36,15 +39,27 @@ class ReelCountForegroundService : Service() {
         super.onCreate()
         running = true
         NotificationChannels.ensureCreated(this)
-        startForegroundCompat(count)
 
+        // Read today's total before entering the foreground state so the first
+        // notification does not flash zero.
+        val initialTotal =
+            runCatching {
+                runBlocking(Dispatchers.IO) { CountRepository.get(applicationContext).todayTotal() }
+            }.getOrDefault(0)
+        count = initialTotal
+        startForegroundCompat(initialTotal)
+
+        // Keep the notification (and the widget) correct across midnight and
+        // after a process restart, even when no reel is counted.
         scope.launch {
-            try {
-                val total = CountRepository.get(applicationContext).todayTotal()
-                count = total
-                updateCount(applicationContext, total)
-            } catch (error: Exception) {
-                Log.w(TAG, "Could not read today's total", error)
+            while (isActive) {
+                delay(60_000L)
+                runCatching {
+                    val total = CountRepository.get(applicationContext).todayTotal()
+                    if (total != count) {
+                        updateCount(applicationContext, total)
+                    }
+                }
             }
         }
     }
