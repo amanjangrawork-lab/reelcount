@@ -59,6 +59,10 @@ class ReelCountAccessibilityService : AccessibilityService() {
     @Volatile
     private var lastBlockEvaluateAt = 0L
 
+    /** Uptime of the last full tree search, to keep traversal off most events. */
+    @Volatile
+    private var lastTreeSearchAt = 0L
+
     override fun onServiceConnected() {
         super.onServiceConnected()
         Log.i(TAG, "Accessibility service connected")
@@ -179,6 +183,11 @@ class ReelCountAccessibilityService : AccessibilityService() {
         root: AccessibilityNodeInfo?,
         now: Long,
     ) {
+        if (now - lastTreeSearchAt < TREE_SEARCH_INTERVAL_MS) {
+            return
+        }
+        lastTreeSearchAt = now
+
         if (!hasReelNode(root ?: rootInActiveWindow, ids)) {
             if (reelModeSince > 0L && now - lastReelSeenAt > REEL_MODE_GRACE_MS) {
                 resetReelMode()
@@ -361,5 +370,8 @@ class ReelCountAccessibilityService : AccessibilityService() {
 
         /** How long the player may be absent before reel mode ends. */
         const val REEL_MODE_GRACE_MS = 15_000L
+
+        /** Minimum gap between full tree searches. */
+        const val TREE_SEARCH_INTERVAL_MS = 250L
     }
 }
