@@ -23,6 +23,7 @@ class ReelBlocker private constructor(context: Context) {
     private val overlay = OverlayManager.get(appContext)
     private val settingsRepo = SettingsRepository.get(appContext)
     private val countRepo = CountRepository.get(appContext)
+    private val prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     @Volatile
     private var lastTotal = 0
@@ -39,7 +40,7 @@ class ReelBlocker private constructor(context: Context) {
     private var blocked = false
 
     @Volatile
-    private var dismissedUntil = 0L
+    private var dismissedUntil = prefs.getLong(KEY_DISMISSED_UNTIL, 0L)
 
     @Volatile
     private var lastBackAt = 0L
@@ -127,6 +128,7 @@ class ReelBlocker private constructor(context: Context) {
 
     fun dismissForFiveMinutes() {
         dismissedUntil = System.currentTimeMillis() + DISMISS_MS
+        prefs.edit().putLong(KEY_DISMISSED_UNTIL, dismissedUntil).apply()
         setBlocked(false)
     }
 
@@ -147,6 +149,8 @@ class ReelBlocker private constructor(context: Context) {
 
     companion object {
         private const val TAG = "ReelBlocker"
+        private const val PREFS_NAME = "reelcount_blocker"
+        private const val KEY_DISMISSED_UNTIL = "dismissed_until"
         private const val TOTAL_TTL_MS = 5_000L
         private const val EVALUATE_INTERVAL_MS = 1_500L
         private const val BACK_INTERVAL_MS = 1_500L
