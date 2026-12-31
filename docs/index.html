@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ReelCount — know how many Reels you scroll</title>
+  <meta name="description" content="ReelCount is a free, open-source Android app that counts the Reels and Shorts you scroll and can block them at a daily limit. No internet permission, no ads, no tracking.">
+  <meta name="theme-color" content="#15803D">
+  <meta property="og:title" content="ReelCount — know how many Reels you scroll">
+  <meta property="og:description" content="A privacy-first Android counter for Reels and Shorts. No internet permission, no ads, no tracking. GPL-3.0.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://amanjangrawork-lab.github.io/reelcount/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="./" aria-label="ReelCount home">
+        <img src="favicon.svg" width="32" height="32" alt="">
+        <span>ReelCount</span>
+      </a>
+      <nav aria-label="Main">
+        <ul class="nav-list">
+          <li><a href="#features">Features</a></li>
+          <li><a href="#how-it-works">How it works</a></li>
+          <li><a href="#install">Install</a></li>
+          <li><a href="#releases">Releases</a></li>
+          <li><a href="#privacy">Privacy</a></li>
+          <li><a href="https://github.com/amanjangrawork-lab/reelcount">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Free and open source · Android 10+</p>
+          <h1 id="hero-title">Scroll less.<br>Know more.</h1>
+          <p class="lead">
+            ReelCount counts the Reels and Shorts you scroll on your phone.
+            It can send a reminder and step back when you reach your daily
+            limit. Everything stays on your device.
+          </p>
+          <div class="actions">
+            <a class="button primary" href="https://github.com/amanjangrawork-lab/reelcount/releases/download/v0.2.2/app-release.apk">
+              Download APK <span class="button-note">v0.2.2</span>
+            </a>
+            <a class="button secondary" href="https://github.com/amanjangrawork-lab/reelcount">View source on GitHub</a>
+          </div>
+          <p class="fine-print">No internet permission in the release build. No ads. No analytics. No account.</p>
+        </div>
+
+        <div class="phone-wrap" aria-hidden="true">
+          <div class="phone">
+            <div class="phone-top"></div>
+            <div class="phone-screen">
+              <p class="mock-label">REELS TODAY</p>
+              <p class="mock-count">42</p>
+              <p class="mock-state">Calm</p>
+              <div class="mock-bar"><span style="width: 42%"></span></div>
+              <p class="mock-meta">42 of 100 daily limit</p>
+              <div class="mock-card">
+                <div class="mock-row"><span>Instagram</span><strong>28</strong></div>
+                <div class="mock-row"><span>YouTube</span><strong>11</strong></div>
+                <div class="mock-row"><span>Facebook</span><strong>3</strong></div>
+              </div>
+              <p class="mock-foot">Counted on this device only</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats-strip" aria-label="At a glance">
+      <div class="wrap strip-grid">
+        <div><strong>0</strong><span>network permissions in release</span></div>
+        <div><strong>0</strong><span>analytics or ad SDKs</span></div>
+        <div><strong>0</strong><span>accounts or sign-in</span></div>
+        <div><strong>GPL-3.0</strong><span>free software licence</span></div>
+      </div>
+    </section>
+
+    <section id="features" class="section" aria-labelledby="features-title">
+      <div class="wrap">
+        <p class="section-kicker">Features</p>
+        <h2 id="features-title">A small app with one job</h2>
+        <p class="section-lead">Count the short videos you scroll, show the trend, and help you stop when you reach your limit.</p>
+
+        <ul class="card-grid">
+          <li class="card">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <h3>Counts on your phone</h3>
+            <p>The Accessibility Service looks for known video player containers in Instagram, YouTube, Facebook and Snapchat. It never reads text, messages or post content.</p>
+          </li>
+          <li class="card">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="5" y="10" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 018 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <h3>Daily limit and all-day lock</h3>
+            <p>Pick a limit from 10 to 500. When you reach it, ReelCount presses Back and shows a full-screen reminder. An all-day lock cannot be skipped.</p>
+          </li>
+          <li class="card">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="7" width="18" height="10" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 9.5v5M12 9.5v5M15 9.5v5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <h3>Floating counter pill</h3>
+            <p>An optional draggable pill stays over Reels or Shorts. Tap it to see the per-app breakdown. It has a screen-reader label and a 48 dp touch target.</p>
+          </li>
+          <li class="card">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 19V11M12 19V5M19 19v-8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+            <h3>Trends and streaks</h3>
+            <p>See a 7-day bar chart, a 30-day line chart, a per-app donut and your streak of days under the limit. Every chart has a spoken summary.</p>
+          </li>
+          <li class="card">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="3" width="12" height="18" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 17h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <h3>Widget and notification</h3>
+            <p>A home screen widget and a persistent notification show today's total. The notification has a Stop action for the counter service.</p>
+          </li>
+          <li class="card">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l7 3v6c0 4.2-2.9 7.4-7 9-4.1-1.6-7-4.8-7-9V6l7-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 12l2.2 2.2L15.2 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <h3>Nothing leaves the phone</h3>
+            <p>The release build declares no INTERNET permission. Counts and settings live in a local database. Android backup is turned off.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="how-it-works" class="section section-alt" aria-labelledby="how-title">
+      <div class="wrap">
+        <p class="section-kicker">How it works</p>
+        <h2 id="how-title">Three steps, then it runs in the background</h2>
+        <ol class="steps">
+          <li class="step">
+            <span class="step-number" aria-hidden="true">1</span>
+            <h3>Turn on the Accessibility Service</h3>
+            <p>Android offers no other public way to see which screen is open. ReelCount only asks whether a known video container is visible and in front. The app never takes screenshots and never reads screen text.</p>
+          </li>
+          <li class="step">
+            <span class="step-number" aria-hidden="true">2</span>
+            <h3>Scroll Reels or Shorts as usual</h3>
+            <p>A reel counts after the player is visible for 2 seconds and you scroll. Stories and background apps are ignored. Per-app counts, notification and widget update as you go.</p>
+          </li>
+          <li class="step">
+            <span class="step-number" aria-hidden="true">3</span>
+            <h3>Let the limit step in</h3>
+            <p>When you reach the limit, ReelCount goes Back and shows a reminder. You can dismiss it for 5 minutes. An all-day lock has no dismiss button.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="install" class="section" aria-labelledby="install-title">
+      <div class="wrap">
+        <p class="section-kicker">Download</p>
+        <h2 id="install-title">Install ReelCount</h2>
+        <p class="section-lead">ReelCount is not on Google Play. You download the APK straight from the GitHub release.</p>
+
+        <div class="release-card">
+          <div class="release-head">
+            <div>
+              <p class="release-tag">Latest release</p>
+              <h3>v0.2.2 <span class="badge">Current</span></h3>
+              <p class="release-date">31 December 2026 · Android 10+ · 43.7 MB · arm64 and armv7</p>
+            </div>
+            <a class="button primary" href="https://github.com/amanjangrawork-lab/reelcount/releases/download/v0.2.2/app-release.apk">
+              Download app-release.apk
+            </a>
+          </div>
+          <p class="release-summary">
+            Accessibility, reliability, test and CI pass. Higher contrast, screen-reader
+            labels for charts and the overlay pill, hidden tabs stop reloading on every
+            count, the foreground service no longer blocks the main thread, and the build
+            adds Room DAO tests plus a UI smoke test. Counting rules did not change.
+          </p>
+          <p class="notice" role="note">
+            <strong>Development build:</strong> this APK is signed with the Android debug key.
+            Uninstall an older ReelCount build before you install it. A production release
+            needs the maintainer's private signing key.
+          </p>
+          <div class="release-links">
+            <a href="https://github.com/amanjangrawork-lab/reelcount/releases">All releases on GitHub</a>
+            <a href="https://github.com/amanjangrawork-lab/reelcount/blob/master/CHANGELOG.md">Full changelog</a>
+            <a href="https://github.com/amanjangrawork-lab/reelcount#build">Build from source</a>
+          </div>
+        </div>
+
+        <div class="install-grid">
+          <div>
+            <h3>Install on your phone</h3>
+            <ol class="install-steps">
+              <li>Download <code>app-release.apk</code> on your Android phone.</li>
+              <li>Open the file. If Android asks, allow your browser or file manager to install unknown apps.</li>
+              <li>If Android 13+ blocks the Accessibility switch, open <strong>Settings → Apps → ReelCount → three-dot menu → Allow restricted settings</strong>, then try again.</li>
+              <li>Open ReelCount, accept the consent screen and turn on the Accessibility Service in onboarding.</li>
+            </ol>
+          </div>
+          <aside class="side-card" aria-labelledby="needs-title">
+            <h3 id="needs-title">What you need</h3>
+            <ul class="tick-list">
+              <li>Android 10 or newer</li>
+              <li>Instagram, YouTube, Facebook or Snapchat installed</li>
+              <li>Permission to install apps from your browser or file manager</li>
+            </ul>
+            <p class="small">The phone must let you enable the Accessibility Service. Some phone makers hide it behind "restricted settings"; step 3 above unlocks it.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section id="releases" class="section section-alt" aria-labelledby="releases-title">
+      <div class="wrap">
+        <p class="section-kicker">Releases</p>
+        <h2 id="releases-title">Version history</h2>
+        <div class="table-wrap">
+          <table>
+            <caption class="visually-hidden">ReelCount releases and downloads</caption>
+            <thead>
+              <tr>
+                <th scope="col">Version</th>
+                <th scope="col">Date</th>
+                <th scope="col">Highlights</th>
+                <th scope="col">Download</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">v0.2.2 <span class="badge">Latest</span></th>
+                <td>31 Dec 2026</td>
+                <td>Accessibility, reliability, tests and CI fixes. First release with an APK.</td>
+                <td><a href="https://github.com/amanjangrawork-lab/reelcount/releases/download/v0.2.2/app-release.apk">APK</a></td>
+              </tr>
+              <tr>
+                <th scope="row">v0.2.1</th>
+                <td>28 Dec 2026</td>
+                <td>Flutter parity pass and device fixes. Source only.</td>
+                <td><a href="https://github.com/amanjangrawork-lab/reelcount/tree/master">Source</a></td>
+              </tr>
+              <tr>
+                <th scope="row">v0.2.0</th>
+                <td>26 Dec 2026</td>
+                <td>Clean Flutter rebuild over the Kotlin core. Source only.</td>
+                <td><a href="https://github.com/amanjangrawork-lab/reelcount/tree/master">Source</a></td>
+              </tr>
+              <tr>
+                <th scope="row">v0.1.x</th>
+                <td>Nov 2026</td>
+                <td>Earlier React Native app. Source history only.</td>
+                <td><a href="https://github.com/amanjangrawork-lab/reelcount/blob/master/CHANGELOG.md">Changelog</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small">Only v0.2.2 has a prebuilt APK. Newer releases, if any, appear on the <a href="https://github.com/amanjangrawork-lab/reelcount/releases">GitHub releases page</a>.</p>
+      </div>
+    </section>
+
+    <section id="privacy" class="section" aria-labelledby="privacy-title">
+      <div class="wrap privacy-grid">
+        <div>
+          <p class="section-kicker">Privacy</p>
+          <h2 id="privacy-title">No server. Nothing to send.</h2>
+          <p class="section-lead">ReelCount has no internet permission in the release build. It cannot make a network request, even by mistake.</p>
+          <p><a class="text-link" href="https://github.com/amanjangrawork-lab/reelcount/blob/master/PRIVACY.md">Read the full privacy policy</a></p>
+        </div>
+        <ul class="privacy-list">
+          <li><strong>What it can see:</strong> the package name of the app in front and whether a known video container view id is visible. Never text, passwords, messages, photos or post content.</li>
+          <li><strong>What it stores:</strong> daily counts with per-app totals, your settings, consent flags and the pill position — inside the app's private storage.</li>
+          <li><strong>What it sends:</strong> nothing. No analytics, no crash reporter, no ads and no account.</li>
+          <li><strong>Delete your data:</strong> uninstall the app. Android backup is off, so there is no cloud copy.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="faq" class="section section-alt" aria-labelledby="faq-title">
+      <div class="wrap">
+        <p class="section-kicker">Questions</p>
+        <h2 id="faq-title">Common questions</h2>
+        <div class="faq-list">
+          <details>
+            <summary>Is ReelCount on Google Play?</summary>
+            <p>No. It is not on Google Play. You install the APK from the GitHub release page.</p>
+          </details>
+          <details>
+            <summary>Why does it need the Accessibility Service?</summary>
+            <p>Android has no other public API that reports which app is in front and whether a specific view is on screen. ReelCount uses it only for that check and to press Back at the limit. It does not read screen text or take screenshots.</p>
+          </details>
+          <details>
+            <summary>Does ReelCount need internet?</summary>
+            <p>No. The release manifest has no <code>INTERNET</code> permission. Debug builds add it only for Flutter development tools, and debug builds are not published.</p>
+          </details>
+          <details>
+            <summary>Why did counting stop for one app?</summary>
+            <p>Instagram, YouTube, Facebook and Snapchat can rename their video container view ids. When that happens, counting stops for that app until the id table is updated. See <a href="https://github.com/amanjangrawork-lab/reelcount/blob/master/CONTRIBUTING.md">CONTRIBUTING.md</a>.</p>
+          </details>
+          <details>
+            <summary>Does it work on iPhone or tablets?</summary>
+            <p>ReelCount is Android only. It targets Android 10 and newer on phones with arm64 or armv7 processors.</p>
+          </details>
+          <details>
+            <summary>How do I delete my data?</summary>
+            <p>Uninstall the app, or open Android Settings → Apps → ReelCount → Storage → Clear storage. There is no account and no cloud backup.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <p class="footer-brand">ReelCount</p>
+        <p>Free software under GPL-3.0. Made for Android with Flutter and Kotlin.</p>
+      </div>
+      <nav aria-label="Footer">
+        <ul class="footer-links">
+          <li><a href="https://github.com/amanjangrawork-lab/reelcount">Source code</a></li>
+          <li><a href="https://github.com/amanjangrawork-lab/reelcount/releases">Releases</a></li>
+          <li><a href="https://github.com/amanjangrawork-lab/reelcount/issues">Report an issue</a></li>
+          <li><a href="https://github.com/amanjangrawork-lab/reelcount/blob/master/PRIVACY.md">Privacy</a></li>
+          <li><a href="https://github.com/amanjangrawork-lab/reelcount/blob/master/LICENSE">Licence</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="wrap footer-bottom">
+      <p>This site has no cookies, no analytics and no external requests.</p>
+    </div>
+  </footer>
+</body>
+</html>

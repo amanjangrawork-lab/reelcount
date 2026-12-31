@@ -37,7 +37,7 @@ abstract final class Radii {
 }
 
 /// Shown in the Settings footer. Keep in step with `version` in pubspec.yaml.
-const String appVersion = '0.2.1';
+const String appVersion = '0.2.2';
 
 /// Product limit range. The slider and the native layer share these.
 const int minLimit = 10;

@@ -24,7 +24,7 @@ or, for an APK only:
 
 ```bash
 flutter build apk --debug
-flutter build apk --release
+flutter build apk --release --obfuscate --split-debug-info=build/symbols
 ```
 
 Install the built APK with `adb install -r build/app/outputs/flutter-apk/app-release.apk`
@@ -42,7 +42,12 @@ or by copying it to the phone.
 5. Tap **Continue**, open Instagram Reels or YouTube Shorts, scroll two reels,
    return: the counter and the notification should both have moved.
 
-## 3b. Install the APK from the CI artifact
+## 3b. Install a published or CI build
+
+Easiest: open the [latest release](https://github.com/amanjangrawork-lab/reelcount/releases/latest)
+on your phone and download `app-release.apk`.
+
+From CI:
 
 1. Open the **Actions** run on github.com in a **mobile browser** — the GitHub
    mobile app cannot download artifacts.
@@ -78,19 +83,21 @@ or by copying it to the phone.
 - Configure a private release keystore in `android/keystore.properties`
   (git-ignored) or through the `storeFile`, `storePassword`, `keyAlias` and
   `keyPassword` environment variables. Keep the keystore outside the repository.
-- Bump `version` in `pubspec.yaml` (`versionName+versionCode`) and
-  `appVersion` in `lib/theme/app_theme.dart` together.
+- Bump `version` in `pubspec.yaml` (`versionName+versionCode`), `appVersion`
+  in `lib/theme/app_theme.dart` and add a `CHANGELOG.md` entry together.
 - Commit the Room schema that the build writes to `android/app/schemas/`.
 - Capture screenshots and add them to the README if you want them there.
 
 ## What CI verifies
 
-- `flutter analyze` (strict casts, inference and raw types) and `flutter test`.
-- ktlint 1.2.1 over all Kotlin sources.
+- `flutter analyze` (strict casts, inference and raw types), `dart format`
+  check and `flutter test`.
+- ktlint 1.2.1 over all Kotlin sources (checksum-verified download).
 - `./gradlew :app:testDebugUnitTest` — detection rules, blocking policy,
-  settings logic, JSON helpers, tracked-app table.
-- `flutter build apk --debug` and `flutter build apk --release` — compilation,
-  resource linking, manifest merging and the R8/ProGuard path.
+  settings logic, JSON helpers, tracked-app table, Room DAO (Robolectric) and
+  exported schema.
+- `flutter build apk --debug` and `flutter build apk --release --obfuscate` —
+  compilation, resource linking, manifest merging and the R8/ProGuard path.
 - `apkanalyzer` confirms the release APK declares no `INTERNET` permission.
 - Both APKs are uploaded as the `reelcount-apks` artifact, and the Room schema
   as `room-schemas`.

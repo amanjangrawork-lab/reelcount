@@ -9,6 +9,27 @@ No internet permission. No analytics. No ads. GPL-3.0.
 Flutter UI over the Kotlin counting core. Same app id (`com.reelcount`) and
 same Room database as the earlier React Native build.
 
+**Website:** https://amanjangrawork-lab.github.io/reelcount/  
+**Download:** [latest release](https://github.com/amanjangrawork-lab/reelcount/releases/latest)  
+**Source:** https://github.com/amanjangrawork-lab/reelcount
+
+## Install on your phone
+
+ReelCount is not on Google Play. You install it from the GitHub release.
+
+1. Open the [latest release](https://github.com/amanjangrawork-lab/reelcount/releases/latest)
+   and download `app-release.apk`.
+2. Open the file on your phone. Allow "install unknown apps" when Android asks.
+3. On Android 13+, Android may block the Accessibility switch for sideloaded
+   apps. Open **Settings -> Apps -> ReelCount -> three-dot menu -> Allow
+   restricted settings**, then enable the service again.
+4. Open ReelCount, read the consent screen and turn on the Accessibility
+   Service.
+
+Needs Android 10 or newer on an arm64 or armv7 phone. The `v0.2.2` APK is a
+development build signed with the debug key. Uninstall an older ReelCount build
+before you install it. `BUILD_CHECKLIST.md` has more install details.
+
 ## Features
 
 - Live counter for today's Reels/Shorts with a brain-state colour
@@ -189,12 +210,15 @@ EventChannel (`com.reelcount/events`); Dart talks to it only through
   Android device during v0.2.1 development. The six anti-false-positive rules
   are covered by JVM unit tests, but the window tree itself can only be
   exercised on a real device: no device automation runs in CI.
-- No screenshots yet.
-- The release build falls back to debug signing when no private keystore is
-  configured. Set up `android/keystore.properties` before distributing.
+- No in-app screenshots yet; the website uses a layout illustration.
+- Release builds fall back to debug signing when no private keystore is
+  configured. The `v0.2.2` GitHub release is such a build: use it for testing,
+  and uninstall older builds before installing. Set up
+  `android/keystore.properties` before a production release.
 
 ## Docs
 
+- `docs/index.html` — the public website, served by GitHub Pages from `docs/`.
 - `BUILD_CHECKLIST.md` — manual build, sideloading and first-launch steps.
 - `CHANGELOG.md` — release history.
 - `CONTRIBUTING.md` — how to add a tracked app and run local checks.

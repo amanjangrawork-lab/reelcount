@@ -5,6 +5,41 @@ All notable changes to ReelCount are documented here. This project follows
 Native app; `0.2.x` and later are the Flutter app (same app id, same signature,
 same Room database).
 
+## [0.2.2] - 2026-12-31
+
+Accessibility, reliability, test and CI pass. Counting rules are unchanged.
+
+### Fixed
+
+- Raised text and button contrast to WCAG AA. Darkened accent, danger,
+  brain-state and chart colours.
+- Added screen-reader labels to all charts and the floating counter pill. The
+  pill and lock preset chips now have 48 dp touch targets. The overlay pill is
+  focusable and can be toggled with TalkBack.
+- The consent text now matches reality: uninstalling the app deletes all data.
+- Hidden Today and Stats tabs no longer reload on every counted reel.
+- The foreground service no longer blocks the main thread while it enters the
+  foreground state.
+- Settings writes use a generation marker, so an older write cannot clear the
+  pending flag of a newer one. Accessibility and blocker throttle checks are now
+  atomic.
+- Overlay pill reloads are throttled to one per second on window changes.
+
+### Added
+
+- `FLAG_SECURE` hides counts from screenshots and the recent-apps preview.
+- Consent stores an acceptance timestamp and the consent text version.
+- Room DAO tests run on the JVM with Robolectric (in-memory database), plus a
+  test for the exported schema and a UI smoke test on a small screen.
+- CI pins every GitHub Action by commit SHA, verifies the ktlint download
+  checksum, checks `dart format`, and builds the obfuscated release APK with
+  debug symbols kept as an artifact.
+
+### Changed
+
+- Version bumped to `0.2.2+6`.
+- Dart code formatted with `dart format`; Kotlin code checked with ktlint 1.2.1.
+
 ## [0.2.1] - 2026-12-28
 
 Parity and device-verification pass for the Flutter app. Counting behaviour is

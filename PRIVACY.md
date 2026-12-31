@@ -29,7 +29,8 @@ Everything below stays on this device, inside the app's private storage:
 - `SharedPreferences` mirrors for synchronous reads on the accessibility path:
   - settings cache: limits and toggles, not personal content;
   - `reelcount_overlay`: the floating pill's x/y position and visibility;
-  - first-run consent and onboarding flags.
+  - first-run consent flags (accepted flag, acceptance timestamp and consent
+    text version) and the onboarding flag.
 
 These preferences are plain, not encrypted — the app makes no claim that they
 are. Nothing is backed up: `android:allowBackup` is `false`.

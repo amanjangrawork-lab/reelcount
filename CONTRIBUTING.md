@@ -66,9 +66,10 @@ of them, and each one has a unit test in
 ```bash
 flutter pub get
 flutter analyze
+dart format --output=none --set-exit-if-changed lib test
 flutter test
 flutter build apk --debug
-flutter build apk --release
+flutter build apk --release --obfuscate --split-debug-info=build/symbols
 curl -sSLO https://github.com/pinterest/ktlint/releases/download/1.2.1/ktlint && chmod +x ktlint
 ./ktlint "android/app/src/main/kotlin/**/*.kt" "android/app/src/test/java/**/*.kt"
 cd android && ./gradlew :app:testDebugUnitTest
