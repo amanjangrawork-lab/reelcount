@@ -61,7 +61,7 @@ before you install it. `BUILD_CHECKLIST.md` has more install details.
 ## Prerequisites
 
 - Flutter 3.50.3 (Dart 3.14.3) and JDK 17.
-- Android SDK (platform 36, build-tools 36.0.0); Gradle is provided by the
+- Android SDK (platform 37, build-tools 36.0.0); Gradle is provided by the
   Flutter/Android toolchain.
 - A physical Android 10+ (API 29) device. Emulators do not have Instagram or
   YouTube installed, so counting can only be verified on a real phone.
