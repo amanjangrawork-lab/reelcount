@@ -35,12 +35,19 @@ class _TodayScreenState extends State<TodayScreen> {
   String? _error;
   bool _pendingRefresh = false;
 
+  /// Newer release from GitHub, when one exists.
+  AppUpdate? _update;
+  bool _updating = false;
+  int _updateReceived = 0;
+  int _updateTotal = 0;
+
   late final StreamSubscription<ReelCountEvent> _events;
 
   @override
   void initState() {
     super.initState();
     _load();
+    _checkForUpdate();
     _events = widget.gateway.events.listen(_onEvent);
   }
 
@@ -80,6 +87,15 @@ class _TodayScreenState extends State<TodayScreen> {
 
   void _onEvent(ReelCountEvent event) {
     if (!mounted) return;
+    if (event is UpdateProgressEvent) {
+      if (_updating) {
+        setState(() {
+          _updateReceived = event.received;
+          _updateTotal = event.total;
+        });
+      }
+      return;
+    }
     // Hidden tabs do not rebuild; they catch up when they become visible.
     if (!widget.isActive) {
       _pendingRefresh = true;
@@ -96,6 +112,62 @@ class _TodayScreenState extends State<TodayScreen> {
         setState(() => _limitHit = true);
       case BlockStateEvent():
         break;
+      case UpdateProgressEvent():
+        break;
+    }
+  }
+
+  /// Silent check: offline or rate-limited phones just show no banner.
+  Future<void> _checkForUpdate() async {
+    try {
+      final update = await widget.gateway.checkForUpdate();
+      if (!mounted) return;
+      setState(() => _update = update);
+    } on Exception {
+      // Keep any banner already shown; the next refresh tries again.
+    }
+  }
+
+  /// Downloads the APK in the app and then opens Android's installer.
+  Future<void> _startUpdate() async {
+    final update = _update;
+    if (update == null || _updating) return;
+    setState(() {
+      _updating = true;
+      _updateReceived = 0;
+      _updateTotal = update.sizeBytes;
+    });
+    try {
+      await widget.gateway.downloadUpdate(update);
+      if (!mounted) return;
+      final started = await widget.gateway.installUpdate();
+      if (!mounted) return;
+      setState(() => _updating = false);
+      if (!started) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Allow "Install unknown apps" for ReelCount, then tap Update '
+              'again.',
+            ),
+            backgroundColor: AppColors.card,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } on Exception {
+      if (!mounted) return;
+      setState(() => _updating = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Could not download the update. Check your connection and try '
+            'again.',
+          ),
+          backgroundColor: AppColors.danger,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
     }
   }
 
@@ -176,7 +248,10 @@ class _TodayScreenState extends State<TodayScreen> {
     ]..sort((a, b) => b.count.compareTo(a.count));
 
     return RefreshIndicator(
-      onRefresh: _load,
+      onRefresh: () async {
+        await _load();
+        await _checkForUpdate();
+      },
       color: AppColors.accent,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -194,6 +269,16 @@ class _TodayScreenState extends State<TodayScreen> {
               'Accessibility Service is off, so nothing is being counted right '
               'now. Open Settings, then Permissions, to turn it back on.',
             ),
+          if (_update != null) ...[
+            _UpdateCard(
+              update: _update!,
+              updating: _updating,
+              received: _updateReceived,
+              total: _updateTotal,
+              onUpdate: _startUpdate,
+            ),
+            const SizedBox(height: Spacing.md),
+          ],
           CounterCard(
             total: _total,
             limit: _limit,
@@ -230,6 +315,96 @@ class _TodayScreenState extends State<TodayScreen> {
             textAlign: TextAlign.center,
             style: TextStyle(color: AppColors.muted, fontSize: 12),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Shown on Today when the repository has a newer release.
+class _UpdateCard extends StatelessWidget {
+  const _UpdateCard({
+    required this.update,
+    required this.updating,
+    required this.received,
+    required this.total,
+    required this.onUpdate,
+  });
+
+  final AppUpdate update;
+  final bool updating;
+  final int received;
+  final int total;
+  final VoidCallback onUpdate;
+
+  @override
+  Widget build(BuildContext context) {
+    final known = total > 0;
+    final percent = known ? ((received * 100) ~/ total).clamp(0, 100) : 0;
+    return Container(
+      padding: const EdgeInsets.all(Spacing.md),
+      decoration: BoxDecoration(
+        color: AppColors.successBackground,
+        borderRadius: BorderRadius.circular(Radii.card),
+        border: Border.all(color: AppColors.accent.withValues(alpha: 0.35)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Update available · v${update.version}',
+            style: const TextStyle(
+              color: AppColors.successText,
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: Spacing.xs),
+          Text(
+            updating
+                ? (known
+                      ? 'Downloading update… $percent%'
+                      : 'Downloading update…')
+                : 'New version from GitHub. Downloads in the app, then Android '
+                      'asks to install.',
+            style: const TextStyle(
+              color: AppColors.successText,
+              fontSize: 13,
+              height: 1.4,
+            ),
+          ),
+          if (updating) ...[
+            const SizedBox(height: Spacing.sm),
+            LinearProgressIndicator(
+              value: known && received > 0 ? received / total : null,
+              color: AppColors.accent,
+              backgroundColor: AppColors.successSoft,
+              semanticsLabel: 'Update download progress',
+            ),
+          ] else ...[
+            const SizedBox(height: Spacing.sm),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: onUpdate,
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.accent,
+                  minimumSize: const Size.fromHeight(48),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(Radii.button),
+                  ),
+                ),
+                child: Text(
+                  'Update to v${update.version}',
+                  style: const TextStyle(
+                    color: AppColors.onAccent,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );

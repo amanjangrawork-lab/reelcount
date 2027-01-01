@@ -1,7 +1,8 @@
 # Contributing to ReelCount
 
-Thanks for helping. ReelCount is deliberately small and offline; changes that
-add network access, analytics or ads will not be accepted.
+Thanks for helping. ReelCount is deliberately small and private; changes that
+add analytics, ads or any network use beyond the GitHub update check will not
+be accepted.
 
 ## Adding support for a new app
 

@@ -186,8 +186,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
               ),
               SizedBox(height: Spacing.xs),
               Text(
-                'ReelCount has no internet permission at all. Counts live only '
-                'in a database on this phone.',
+                'Counts live only in a database on this phone. ReelCount uses '
+                'the network only to download app updates from GitHub.',
                 style: TextStyle(
                   color: AppColors.successText,
                   fontSize: 13,

@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ReelCount — know how many Reels you scroll</title>
-  <meta name="description" content="ReelCount is a free, open-source Android app that counts the Reels and Shorts you scroll and can block them at a daily limit. No internet permission, no ads, no tracking.">
+  <meta name="description" content="ReelCount is a free, open-source Android app that counts the Reels and Shorts you scroll and can block them at a daily limit. No ads, no tracking; network is used only for app updates.">
   <meta name="theme-color" content="#15803D">
   <meta property="og:title" content="ReelCount — know how many Reels you scroll">
-  <meta property="og:description" content="A privacy-first Android counter for Reels and Shorts. No internet permission, no ads, no tracking. GPL-3.0.">
+  <meta property="og:description" content="A privacy-first Android counter for Reels and Shorts. No ads, no tracking; updates come straight from GitHub. GPL-3.0.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://amanjangrawork-lab.github.io/reelcount/">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -47,13 +47,13 @@
             limit. Everything stays on your device.
           </p>
           <div class="actions">
-            <a class="button primary" href="https://github.com/amanjangrawork-lab/reelcount/releases/download/v0.2.3/app-arm64-v8a-release.apk">
-              Download APK <span class="button-note">v0.2.3 · 15.8 MB</span>
+            <a class="button primary" href="https://github.com/amanjangrawork-lab/reelcount/releases/download/v0.2.4/app-arm64-v8a-release.apk">
+              Download APK <span class="button-note">v0.2.4 · 15.8 MB</span>
             </a>
             <a class="button secondary" href="https://github.com/amanjangrawork-lab/reelcount">View source on GitHub</a>
           </div>
-          <p class="fine-print">For most phones. Older 32-bit phones: <a href="https://github.com/amanjangrawork-lab/reelcount/releases/download/v0.2.3/app-armeabi-v7a-release.apk">download the armv7 APK (13.3 MB)</a>.</p>
-          <p class="fine-print">No internet permission in the release build. No ads. No analytics. No account.</p>
+          <p class="fine-print">For most phones. Older 32-bit phones: <a href="https://github.com/amanjangrawork-lab/reelcount/releases/download/v0.2.4/app-armeabi-v7a-release.apk">download the armv7 APK (13.3 MB)</a>.</p>
+          <p class="fine-print">No ads. No analytics. No account. Network is used only to check GitHub for app updates and download them when you tap Update.</p>
         </div>
 
         <div class="phone-wrap" aria-hidden="true">
@@ -120,8 +120,8 @@
           </li>
           <li class="card">
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l7 3v6c0 4.2-2.9 7.4-7 9-4.1-1.6-7-4.8-7-9V6l7-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 12l2.2 2.2L15.2 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <h3>Nothing leaves the phone</h3>
-            <p>The release build declares no INTERNET permission. Counts and settings live in a local database. Android backup is turned off.</p>
+            <h3>Counts stay on the phone</h3>
+            <p>Counts and settings live in a local database and are never sent anywhere. Android backup is turned off. The only network use is the update check against GitHub.</p>
           </li>
         </ul>
       </div>
@@ -161,18 +161,19 @@
           <div class="release-head">
             <div>
               <p class="release-tag">Latest release</p>
-              <h3>v0.2.3 <span class="badge">Current</span></h3>
+              <h3>v0.2.4 <span class="badge">Current</span></h3>
               <p class="release-date">1 January 2027 · Android 10+ · 15.8 MB (arm64) · 13.3 MB (armv7)</p>
             </div>
-            <a class="button primary" href="https://github.com/amanjangrawork-lab/reelcount/releases/download/v0.2.3/app-arm64-v8a-release.apk">
+            <a class="button primary" href="https://github.com/amanjangrawork-lab/reelcount/releases/download/v0.2.4/app-arm64-v8a-release.apk">
               Download app-arm64-v8a-release.apk
             </a>
           </div>
           <p class="release-summary">
-            New app icon: a green square with the white three-bar mark, plus an Android
-            adaptive icon for themed launchers. The release now comes as one small APK
-            per phone CPU type, so the download is about 15 MB instead of 46 MB. Counting
-            rules did not change.
+            In-app updates: when this repository has a newer release, an Update button
+            appears on the Today tab. Tap it and the app downloads the APK with a progress
+            bar, then opens Android's install dialog. No browser opens. The app now asks
+            GitHub for the latest release and downloads only that update; counts still
+            never leave the phone. Counting rules did not change.
           </p>
           <p class="notice" role="note">
             <strong>Development build:</strong> this APK is signed with the Android debug key.
@@ -180,8 +181,8 @@
             needs the maintainer's private signing key.
           </p>
           <div class="release-links">
-            <a href="https://github.com/amanjangrawork-lab/reelcount/releases/download/v0.2.3/app-armeabi-v7a-release.apk">32-bit armv7 APK (13.3 MB)</a>
-            <a href="https://github.com/amanjangrawork-lab/reelcount/releases/download/v0.2.3/app-x86_64-release.apk">x86_64 APK for emulators (17.0 MB)</a>
+            <a href="https://github.com/amanjangrawork-lab/reelcount/releases/download/v0.2.4/app-armeabi-v7a-release.apk">32-bit armv7 APK (13.3 MB)</a>
+            <a href="https://github.com/amanjangrawork-lab/reelcount/releases/download/v0.2.4/app-x86_64-release.apk">x86_64 APK for emulators (17.0 MB)</a>
             <a href="https://github.com/amanjangrawork-lab/reelcount/releases">All releases on GitHub</a>
             <a href="https://github.com/amanjangrawork-lab/reelcount/blob/master/CHANGELOG.md">Full changelog</a>
             <a href="https://github.com/amanjangrawork-lab/reelcount#build">Build from source</a>
@@ -196,6 +197,7 @@
               <li>Open the file. If Android asks, allow your browser or file manager to install unknown apps.</li>
               <li>If Android 13+ blocks the Accessibility switch, open <strong>Settings → Apps → ReelCount → three-dot menu → Allow restricted settings</strong>, then try again.</li>
               <li>Open ReelCount, accept the consent screen and turn on the Accessibility Service in onboarding.</li>
+              <li>New versions: when the repository has a newer release, an <strong>Update</strong> button appears on the Today tab. Tap it to download the update in the app, then confirm Android's install dialog. If Android asks, allow <strong>Install unknown apps</strong> for ReelCount once.</li>
             </ol>
           </div>
           <aside class="side-card" aria-labelledby="needs-title">
@@ -228,7 +230,13 @@
             </thead>
             <tbody>
               <tr>
-                <th scope="row">v0.2.3 <span class="badge">Latest</span></th>
+                <th scope="row">v0.2.4 <span class="badge">Latest</span></th>
+                <td>1 Jan 2027</td>
+                <td>In-app update button on the Today tab: downloads the APK and opens Android's installer. Network is used only for updates.</td>
+                <td><a href="https://github.com/amanjangrawork-lab/reelcount/releases/download/v0.2.4/app-arm64-v8a-release.apk">arm64</a> · <a href="https://github.com/amanjangrawork-lab/reelcount/releases/download/v0.2.4/app-armeabi-v7a-release.apk">armv7</a></td>
+              </tr>
+              <tr>
+                <th scope="row">v0.2.3</th>
                 <td>1 Jan 2027</td>
                 <td>New app icon and one small APK per phone CPU type (13-17 MB instead of 46 MB).</td>
                 <td><a href="https://github.com/amanjangrawork-lab/reelcount/releases/download/v0.2.3/app-arm64-v8a-release.apk">arm64</a> · <a href="https://github.com/amanjangrawork-lab/reelcount/releases/download/v0.2.3/app-armeabi-v7a-release.apk">armv7</a></td>
@@ -260,7 +268,7 @@
             </tbody>
           </table>
         </div>
-        <p class="small">Only v0.2.2 and v0.2.3 have prebuilt APKs. Newer releases, if any, appear on the <a href="https://github.com/amanjangrawork-lab/reelcount/releases">GitHub releases page</a>.</p>
+        <p class="small">Only v0.2.2, v0.2.3 and v0.2.4 have prebuilt APKs. Newer releases, if any, appear on the <a href="https://github.com/amanjangrawork-lab/reelcount/releases">GitHub releases page</a>.</p>
       </div>
     </section>
 
@@ -268,14 +276,14 @@
       <div class="wrap privacy-grid">
         <div>
           <p class="section-kicker">Privacy</p>
-          <h2 id="privacy-title">No server. Nothing to send.</h2>
-          <p class="section-lead">ReelCount has no internet permission in the release build. It cannot make a network request, even by mistake.</p>
+          <h2 id="privacy-title">Your counts stay on your phone.</h2>
+          <p class="section-lead">ReelCount has no server of its own. The only network request is the update check to GitHub: it asks for the latest release and, when you tap Update, downloads that APK. Counts and settings are never sent.</p>
           <p><a class="text-link" href="https://github.com/amanjangrawork-lab/reelcount/blob/master/PRIVACY.md">Read the full privacy policy</a></p>
         </div>
         <ul class="privacy-list">
           <li><strong>What it can see:</strong> the package name of the app in front and whether a known video container view id is visible. Never text, passwords, messages, photos or post content.</li>
           <li><strong>What it stores:</strong> daily counts with per-app totals, your settings, consent flags and the pill position — inside the app's private storage.</li>
-          <li><strong>What it sends:</strong> nothing. No analytics, no crash reporter, no ads and no account.</li>
+          <li><strong>What it sends:</strong> your counts never leave the phone. The update check contacts GitHub, which sees your IP address as any download does. No analytics, no crash reporter, no ads and no account.</li>
           <li><strong>Delete your data:</strong> uninstall the app. Android backup is off, so there is no cloud copy.</li>
         </ul>
       </div>
@@ -296,7 +304,7 @@
           </details>
           <details>
             <summary>Does ReelCount need internet?</summary>
-            <p>No. The release manifest has no <code>INTERNET</code> permission. Debug builds add it only for Flutter development tools, and debug builds are not published.</p>
+            <p>Only for app updates. The app asks GitHub for the latest release when the Today tab opens and downloads the APK only when you tap Update. Counting and blocking work offline. No other network permission is declared, and counts are never sent.</p>
           </details>
           <details>
             <summary>Why did counting stop for one app?</summary>

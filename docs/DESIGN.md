@@ -29,7 +29,7 @@ baseline commit).
 - Counts Reels and Shorts on the phone with an accessibility service.
 - Daily limit (10..500, step 10), per-app toggles, blocker overlay.
 - All-day lock with countdown, home screen widget, stats charts.
-- Consent screen and onboarding. No INTERNET permission.
+- Consent screen and onboarding. No network use at first (INTERNET was added in 0.2.4 for in-app updates only).
 
 ## Non-goals
 
@@ -39,7 +39,7 @@ baseline commit).
 
 ## Constraints
 
-- GPL-3.0, no INTERNET permission, on-device data only.
+- GPL-3.0, on-device data only; the only network use is the GitHub update check from 0.2.4 on.
 - Small dependency set: `flutter`, `material_ui`, `shared_preferences`,
   `flutter_test`, `flutter_lints`.
 - Kotlin core is device-verified. It is copied unchanged into v2.

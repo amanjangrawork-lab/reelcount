@@ -51,6 +51,11 @@ Easiest: open the [latest release](https://github.com/amanjangrawork-lab/reelcou
 on your phone and download `app-arm64-v8a-release.apk` (most phones) or
 `app-armeabi-v7a-release.apk` (older 32-bit phones).
 
+On an installed app you can also use the Update button on the Today tab. The app
+checks GitHub for the latest release and, when one exists, downloads the APK in
+the app and opens Android's installer. Android asks once for "Install unknown
+apps" and always shows its own install dialog.
+
 From CI:
 
 1. Open the **Actions** run on github.com in a **mobile browser** — the GitHub
@@ -105,7 +110,8 @@ From CI:
 - `flutter build apk --debug` and `flutter build apk --release --obfuscate
   --split-per-abi` — compilation, resource linking, manifest merging and the
   R8/ProGuard path.
-- `apkanalyzer` confirms each release APK declares no `INTERNET` permission.
+- `apkanalyzer` confirms each release APK declares only allowlisted permissions
+  (`INTERNET` is allowed for the in-app updater, plus `REQUEST_INSTALL_PACKAGES`).
 - Both APKs are uploaded as the `reelcount-apks` artifact, and the Room schema
   as `room-schemas`.
 

@@ -25,6 +25,19 @@ class FakeGateway implements ReelCountGateway {
   bool overlayGranted = false;
   bool notificationsEnabled = false;
 
+  /// Release offered by [checkForUpdate]; null means the app is current.
+  AppUpdate? availableUpdate;
+
+  /// When true, `installUpdate` reports that Android opened its
+  /// "install unknown apps" screen instead of the installer.
+  bool installOpensSettings = false;
+
+  /// When true, `downloadUpdate` throws.
+  bool failUpdateDownload = false;
+
+  /// When set, `downloadUpdate` waits for it, so tests can observe progress.
+  Completer<void>? downloadGate;
+
   /// When true, every getter throws, to test the error path.
   bool fail = false;
 
@@ -164,6 +177,27 @@ class FakeGateway implements ReelCountGateway {
     if (notificationsEnabled) return true;
     notificationsEnabled = true;
     return true;
+  }
+
+  @override
+  Future<AppUpdate?> checkForUpdate() async {
+    calls.add('checkForUpdate');
+    _check();
+    return availableUpdate;
+  }
+
+  @override
+  Future<void> downloadUpdate(AppUpdate update) async {
+    calls.add('downloadUpdate');
+    await downloadGate?.future;
+    if (failUpdateDownload) throw Exception('download failure');
+  }
+
+  @override
+  Future<bool> installUpdate() async {
+    calls.add('installUpdate');
+    _check();
+    return !installOpensSettings;
   }
 }
 

@@ -8,7 +8,8 @@ import 'package:reelcount/theme/app_theme.dart';
 const String _consentText =
     'ReelCount uses Android\u2019s Accessibility Service to detect Reels and '
     'Shorts being viewed. It cannot read passwords, messages, or any content. '
-    'All data stays on your device.';
+    'All data stays on your device. The only network use is checking GitHub '
+    'for app updates and downloading them when you tap Update.';
 
 /// Three-stage gate: loading -> consent -> onboarding -> tabs.
 class ReelCountApp extends StatefulWidget {
@@ -157,8 +158,8 @@ class _ConsentView extends StatelessWidget {
         const SizedBox(height: Spacing.lg),
         const AppCard(
           child: Text(
-            '• No internet permission at all.\n'
-            '• No analytics, ads or trackers.\n'
+            '• No ads, no analytics and no trackers.\n'
+            '• The network is used only for app updates from GitHub.\n'
             '• Counts are stored in a local database on this phone. '
             'Uninstalling the app deletes them.',
             style: TextStyle(color: AppColors.muted, fontSize: 14, height: 1.6),

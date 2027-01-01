@@ -543,7 +543,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         const SizedBox(height: Spacing.md),
         const Text(
-          'ReelCount $appVersion · GPL-3.0 · no network access',
+          'ReelCount $appVersion · GPL-3.0 · updates from GitHub',
           textAlign: TextAlign.center,
           style: TextStyle(color: AppColors.muted, fontSize: 11),
         ),

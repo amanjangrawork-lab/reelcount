@@ -16,6 +16,8 @@ import com.reelcount.data.CountRepository
 import com.reelcount.data.ReelCountSettings
 import com.reelcount.data.SettingsRepository
 import com.reelcount.ui.OverlayManager
+import com.reelcount.update.AppUpdater
+import com.reelcount.update.UpdateInfo
 import com.reelcount.util.AccessibilityUtils
 import com.reelcount.util.PerAppCounts
 import com.reelcount.util.TimeUtils
@@ -31,6 +33,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
+import java.io.File
 import java.time.LocalDate
 
 /**
@@ -60,9 +63,19 @@ class ReelCountBridge(
     /** Set while the system permission dialog is open. */
     private var pendingNotificationResult: MethodChannel.Result? = null
 
+    /** The downloaded APK waiting for the install step. */
+    @Volatile
+    private var lastDownloadedApk: File? = null
+
+    private var updater: AppUpdater? = null
+
     fun attach() {
         methodChannel.setMethodCallHandler(this)
         eventChannel.setStreamHandler(this)
+        updater =
+            AppUpdater(activity) { received, total ->
+                dispatchUpdateProgress(received, total)
+            }
         ReelCountEvents.setEmitter { name, payload -> dispatch(name, payload) }
         mainScope.launch {
             runCatching { settingsRepo.refreshFromDatabase() }
@@ -77,6 +90,8 @@ class ReelCountBridge(
         methodChannel.setMethodCallHandler(null)
         eventChannel.setStreamHandler(null)
         sink = null
+        updater = null
+        lastDownloadedApk = null
         mainScope.cancel()
     }
 
@@ -164,6 +179,12 @@ class ReelCountBridge(
 
             "requestNotificationPermission" -> requestNotificationPermission(result)
 
+            "checkForUpdate" -> checkForUpdate(result)
+
+            "downloadUpdate" -> downloadUpdate(call, result)
+
+            "installUpdate" -> installUpdate(result)
+
             else -> result.notImplemented()
         }
     }
@@ -206,6 +227,94 @@ class ReelCountBridge(
         val pending = pendingNotificationResult ?: return
         pendingNotificationResult = null
         pending.success(grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED)
+    }
+
+    // ------------------------------------------------------------- update flow
+
+    /**
+     * Asks GitHub for the latest release. Every failure (no connection,
+     * rate limit, bad JSON) is reported as "no update" so the main screen
+     * never shows an error for a silent check.
+     */
+    private fun checkForUpdate(result: MethodChannel.Result) {
+        val current = updater
+        if (current == null) {
+            result.success(null)
+            return
+        }
+        mainScope.launch {
+            val info =
+                withContext(Dispatchers.IO) {
+                    runCatching { current.checkForUpdate() }.getOrNull()
+                }
+            result.success(info?.let(::updateToMap))
+        }
+    }
+
+    /** Downloads the APK on an IO thread and posts progress to Dart. */
+    private fun downloadUpdate(
+        call: MethodCall,
+        result: MethodChannel.Result,
+    ) {
+        val current = updater
+        val url = call.argument<String>("url") ?: ""
+        val version = call.argument<String>("version") ?: ""
+        val sizeBytes = call.argument<Number>("sizeBytes")?.toLong() ?: 0L
+        if (current == null || url.isEmpty() || version.isEmpty()) {
+            result.error(ERROR_UPDATE, "No update information", null)
+            return
+        }
+        val info = UpdateInfo(version = version, apkUrl = url, sizeBytes = sizeBytes)
+        mainScope.launch {
+            try {
+                val file =
+                    withContext(Dispatchers.IO) {
+                        current.download(info)
+                    }
+                lastDownloadedApk = file
+                result.success(null)
+            } catch (error: Exception) {
+                result.error(ERROR_UPDATE, error.message, null)
+            }
+        }
+    }
+
+    /**
+     * Opens Android's installer for the last download. Returns false after
+     * opening the "install unknown apps" settings when the permission is off.
+     */
+    private fun installUpdate(result: MethodChannel.Result) {
+        val current = updater
+        val file = lastDownloadedApk
+        if (current == null || file == null) {
+            result.error(ERROR_UPDATE, "No downloaded update", null)
+            return
+        }
+        try {
+            result.success(current.install(file))
+        } catch (error: Exception) {
+            result.error(ERROR_UPDATE, error.message, null)
+        }
+    }
+
+    private fun updateToMap(info: UpdateInfo): Map<String, Any> =
+        mapOf(
+            "version" to info.version,
+            "apkUrl" to info.apkUrl,
+            "sizeBytes" to info.sizeBytes,
+        )
+
+    private fun dispatchUpdateProgress(
+        received: Long,
+        total: Long,
+    ) {
+        val map =
+            mapOf<String, Any>(
+                "event" to "updateProgress",
+                "received" to received,
+                "total" to total,
+            )
+        mainHandler.post { sink?.success(map) }
     }
 
     // ------------------------------------------------------------ event channel
@@ -393,5 +502,6 @@ class ReelCountBridge(
         private const val ERROR_DB = "E_DB"
         private const val ERROR_SETTINGS = "E_SETTINGS"
         private const val ERROR_PERMISSION = "E_PERMISSION"
+        private const val ERROR_UPDATE = "E_UPDATE"
     }
 }

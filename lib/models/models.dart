@@ -31,6 +31,27 @@ class TrackedAppInfo {
   final Uint8List? icon;
 }
 
+/// One update offered by the repository's latest GitHub release.
+class AppUpdate {
+  const AppUpdate({
+    required this.version,
+    required this.apkUrl,
+    required this.sizeBytes,
+  });
+
+  final String version;
+  final String apkUrl;
+  final int sizeBytes;
+
+  factory AppUpdate.fromMap(Map<Object?, Object?> map) {
+    return AppUpdate(
+      version: (map['version'] ?? '').toString(),
+      apkUrl: (map['apkUrl'] ?? '').toString(),
+      sizeBytes: _int(map['sizeBytes']),
+    );
+  }
+}
+
 // Platform maps arrive loosely typed, so every field goes through these.
 int _int(Object? value) =>
     value is int ? value : (value is num ? value.toInt() : 0);
@@ -172,6 +193,14 @@ final class BlockStateEvent extends ReelCountEvent {
   final bool blocked;
 }
 
+/// Download progress of an in-app update, in bytes.
+final class UpdateProgressEvent extends ReelCountEvent {
+  const UpdateProgressEvent(this.received, this.total);
+
+  final int received;
+  final int total;
+}
+
 /// Maps one platform event map to a typed event; null when unknown.
 ReelCountEvent? eventFromPlatform(Object? raw) {
   if (raw is! Map<Object?, Object?>) return null;
@@ -182,6 +211,10 @@ ReelCountEvent? eventFromPlatform(Object? raw) {
     ),
     'limitReached' => LimitReachedEvent(_int(raw['total'])),
     'blockStateChanged' => BlockStateEvent(_bool(raw['blocked'])),
+    'updateProgress' => UpdateProgressEvent(
+      _int(raw['received']),
+      _int(raw['total']),
+    ),
     _ => null,
   };
 }

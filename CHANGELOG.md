@@ -5,6 +5,34 @@ All notable changes to ReelCount are documented here. This project follows
 Native app; `0.2.x` and later are the Flutter app (same app id, same signature,
 same Room database).
 
+## [0.2.4] - 2027-01-01
+
+In-app updates. Counting rules are unchanged.
+
+### Added
+
+- Update button on the Today tab. The app checks the latest GitHub release
+  when the tab opens and when you pull to refresh. When a newer version exists,
+  a card shows "Update available · vX" with an "Update to vX" button. The
+  button downloads the APK inside the app with a progress bar, then opens
+  Android's installer. No browser opens. Android asks once for "Install unknown
+  apps" if that is not allowed yet, and always shows its own install dialog at
+  the end.
+- `UpdateParser` with JVM unit tests: version compare, APK choice per CPU type,
+  draft and prerelease rejection, and a download URL allowlist.
+- Downloads go to a `.part` file first and are moved into place only after the
+  size matches the release asset.
+
+### Changed
+
+- The release now declares `INTERNET` (used only for the update check and APK
+  download) and `REQUEST_INSTALL_PACKAGES` (for Android's installer). No other
+  network permission, no analytics and no ads. Counts are never sent anywhere.
+- Privacy text in the app, README, PRIVACY.md and the website updated to match.
+- CI checks the release APK permission list against an allowlist instead of
+  requiring no `INTERNET` permission.
+- Version bumped to `0.2.4+8`.
+
 ## [0.2.3] - 2027-01-01
 
 App icon and smaller downloads. Counting rules are unchanged.

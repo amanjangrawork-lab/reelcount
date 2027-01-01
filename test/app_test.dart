@@ -30,7 +30,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Before we start'), findsOneWidget);
     expect(
-      find.textContaining('No internet permission at all.'),
+      find.textContaining('No ads, no analytics and no trackers.'),
       findsOneWidget,
     );
 

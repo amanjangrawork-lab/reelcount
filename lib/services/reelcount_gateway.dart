@@ -44,6 +44,16 @@ abstract interface class ReelCountGateway {
 
   /// Shows the Android 13+ permission dialog and returns the answer.
   Future<bool> requestNotificationPermission();
+
+  /// Newer release in the repository, or null when this build is current.
+  Future<AppUpdate?> checkForUpdate();
+
+  /// Downloads the update APK; progress arrives as [UpdateProgressEvent]s.
+  Future<void> downloadUpdate(AppUpdate update);
+
+  /// Opens Android's installer. False means Android opened the "install
+  /// unknown apps" screen first and the user must allow it, then tap again.
+  Future<bool> installUpdate();
 }
 
 /// Dart side of `ReelCountBridge.kt`.
@@ -215,6 +225,27 @@ class NativeReelCountGateway implements ReelCountGateway {
     final value = await methodChannel.invokeMethod<bool>(
       'requestNotificationPermission',
     );
+    return value ?? false;
+  }
+
+  @override
+  Future<AppUpdate?> checkForUpdate() async {
+    final raw = await methodChannel.invokeMethod<Object?>('checkForUpdate');
+    if (raw is Map<Object?, Object?>) return AppUpdate.fromMap(raw);
+    return null;
+  }
+
+  @override
+  Future<void> downloadUpdate(AppUpdate update) =>
+      methodChannel.invokeMethod<void>('downloadUpdate', {
+        'url': update.apkUrl,
+        'version': update.version,
+        'sizeBytes': update.sizeBytes,
+      });
+
+  @override
+  Future<bool> installUpdate() async {
+    final value = await methodChannel.invokeMethod<bool>('installUpdate');
     return value ?? false;
   }
 }

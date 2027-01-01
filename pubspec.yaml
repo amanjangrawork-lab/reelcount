@@ -1,8 +1,8 @@
 name: reelcount
-description: "ReelCount - counts Reels and Shorts on this device only. No network access."
+description: "ReelCount - counts Reels and Shorts on this device. No ads, no analytics; network only for app updates."
 publish_to: 'none'
 
-version: 0.2.3+7
+version: 0.2.4+8
 
 environment:
   sdk: ^3.14.3

@@ -89,20 +89,32 @@ jobs:
       - name: Build release APKs
         run: flutter build apk --release --obfuscate --split-debug-info=build/symbols --split-per-abi
 
-      - name: Verify release APKs have no INTERNET permission
+      # INTERNET is allowed only for the in-app updater, and every other
+      # permission must stay on this list. Anything new fails the build.
+      - name: Verify release APK permissions
         run: |
           APKANALYZER="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
           AAPT="$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -n 1)"
+          ALLOWED="android.permission.INTERNET android.permission.REQUEST_INSTALL_PACKAGES android.permission.SYSTEM_ALERT_WINDOW android.permission.FOREGROUND_SERVICE android.permission.FOREGROUND_SERVICE_SPECIAL_USE android.permission.POST_NOTIFICATIONS android.permission.RECEIVE_BOOT_COMPLETED com.reelcount.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
           for APK in build/app/outputs/flutter-apk/app-*-release.apk; do
             echo "== $APK"
             if [ -x "$APKANALYZER" ]; then
               PERMISSIONS="$("$APKANALYZER" manifest permissions "$APK")"
             else
-              PERMISSIONS="$("$AAPT" dump badging "$APK" | grep 'uses-permission' || true)"
+              PERMISSIONS="$("$AAPT" dump badging "$APK" | grep 'uses-permission' | sed "s/.*name='\([^']*\)'.*/\1/" || true)"
             fi
             echo "$PERMISSIONS"
-            if echo "$PERMISSIONS" | grep -q 'android.permission.INTERNET'; then
-              echo "Release APK must not declare INTERNET" >&2
+            for permission in $PERMISSIONS; do
+              case " $ALLOWED " in
+                *" $permission "*) ;;
+                *)
+                  echo "Unexpected permission in release APK: $permission" >&2
+                  exit 1
+                  ;;
+              esac
+            done
+            if ! echo "$PERMISSIONS" | grep -qx 'android.permission.INTERNET'; then
+              echo "Release APK must declare INTERNET for the updater" >&2
               exit 1
             fi
           done

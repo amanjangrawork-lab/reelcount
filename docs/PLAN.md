@@ -86,8 +86,9 @@ window-state events cleared foreground ownership mid-scroll.
 - [x] README, BUILD_CHECKLIST, CHANGELOG, CONTRIBUTING, PRIVACY and docs
       updated so v2 stands alone.
 - [x] GitHub Actions CI: Flutter analyze/test/builds, ktlint, Kotlin unit tests,
-      `apkanalyzer` no-INTERNET check, APK and Room schema artifacts.
-- [x] `flutter build apk --release` succeeds; no INTERNET permission.
+      `apkanalyzer` permission allowlist check, APK and Room schema artifacts.
+- [x] `flutter build apk --release` succeeds. `INTERNET` is declared only for
+      the in-app updater added in 0.2.4.
 
 ## Later (needs a design first)
 

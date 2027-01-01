@@ -4,7 +4,8 @@ A privacy-first Android app that counts how many short-form videos you scroll
 through — Instagram Reels, YouTube Shorts, Facebook Reels and Snapchat Spotlight —
 and optionally blocks access when you hit a daily limit.
 
-No internet permission. No analytics. No ads. GPL-3.0.
+No analytics. No ads. No tracking. GPL-3.0. The only network use is the in-app
+update check against GitHub; counts never leave the phone.
 
 Flutter UI over the Kotlin counting core. Same app id (`com.reelcount`) and
 same Room database as the earlier React Native build.
@@ -27,8 +28,12 @@ ReelCount is not on Google Play. You install it from the GitHub release.
    restricted settings**, then enable the service again.
 4. Open ReelCount, read the consent screen and turn on the Accessibility
    Service.
+5. Updates: when the repository has a newer release, an Update button appears
+   on the Today tab. Tap it to download the update inside the app, then confirm
+   Android's install dialog. If Android asks, allow "Install unknown apps" for
+   ReelCount once and tap Update again.
 
-Needs Android 10 or newer on an arm64 or armv7 phone. The `v0.2.3` APKs are
+Needs Android 10 or newer on an arm64 or armv7 phone. The `v0.2.4` APKs are
 development builds signed with the debug key. Uninstall an older ReelCount build
 before you install it. `BUILD_CHECKLIST.md` has more install details.
 
@@ -49,6 +54,9 @@ before you install it. `BUILD_CHECKLIST.md` has more install details.
 - Persistent notification with today's total and a Stop action.
 - First-run consent screen and onboarding with live permission checks
   (accessibility, overlay, notifications).
+- In-app update button on the Today tab: when a newer release exists, one tap
+  downloads the APK in the app with a progress bar and opens Android's
+  installer. No browser is opened.
 
 ## Prerequisites
 
@@ -111,7 +119,8 @@ tracked-app table, the Room DAO through Robolectric (in-memory database) and
 the exported schema. Nothing in either suite requires a device.
 
 CI (`.github/workflows/ci.yml`) runs all of the above plus ktlint 1.2.1, and
-checks with `apkanalyzer` that the release APK declares no `INTERNET` permission.
+checks with `apkanalyzer` that each release APK declares only allowlisted
+permissions. `INTERNET` is allowed only for the in-app updater.
 
 ## Permissions and why they exist
 
@@ -122,10 +131,13 @@ checks with `apkanalyzer` that the release APK declares no `INTERNET` permission
 | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE` | Keeps the counter and its notification alive while you use other apps. |
 | `POST_NOTIFICATIONS` | Shows the "Today: X reels" notification. |
 | `RECEIVE_BOOT_COMPLETED` | Restarts the counter after a reboot. |
+| `INTERNET` | Used only by the in-app updater: it asks GitHub for the latest release and downloads the APK when you tap Update. Counts are never sent anywhere. |
+| `REQUEST_INSTALL_PACKAGES` | Lets the app hand the downloaded update APK to Android's installer. Android still shows its own install dialog. |
 
-**There is no `INTERNET` permission in the release manifest.** The debug variant
-adds it (in `android/app/src/debug/AndroidManifest.xml`) solely so Flutter can
-communicate with the running app during development. See `PRIVACY.md`.
+**`INTERNET` is used only for app updates.** The app declares no
+`ACCESS_NETWORK_STATE`, `AD_ID` or analytics permissions. The debug variant also
+has `INTERNET` so Flutter can talk to the development tools; debug builds are
+never published. See `PRIVACY.md`.
 
 ## How detection works
 
@@ -184,6 +196,7 @@ android/app/src/main/kotlin/com/reelcount/
   service/                         accessibility, foreground service, boot receiver
   detect/                          ReelDetector, BlockPolicy
   ui/                              OverlayManager, ReelBlocker
+  update/                          UpdateParser, AppUpdater
   widget/                          ReelCountWidget
   db/                              Room entities, DAOs, database, migrations
   data/                            repositories, settings
@@ -214,9 +227,13 @@ EventChannel (`com.reelcount/events`); Dart talks to it only through
   Android device during v0.2.1 development. The six anti-false-positive rules
   are covered by JVM unit tests, but the window tree itself can only be
   exercised on a real device: no device automation runs in CI.
+- In-app updates need the same signing key as the installed build. A debug-signed
+  update installs over a debug-signed build, but not over a build signed with a
+  release key. Android always shows its own install dialog, and asks once for
+  the "Install unknown apps" permission.
 - No in-app screenshots yet; the website uses a layout illustration.
 - Release builds fall back to debug signing when no private keystore is
-  configured. The `v0.2.3` GitHub release is such a build: use it for testing,
+  configured. The `v0.2.4` GitHub release is such a build: use it for testing,
   and uninstall older builds before installing. Set up
   `android/keystore.properties` before a production release.
 

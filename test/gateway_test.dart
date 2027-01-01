@@ -79,6 +79,66 @@ void main() {
     expect(days.map((day) => day.total), [40, 55]);
   });
 
+  test('checkForUpdate parses the release map and falls back to null', () async {
+    answer(
+      (call) => {
+        'version': '0.2.4',
+        'apkUrl':
+            'https://github.com/amanjangrawork-lab/reelcount/releases/download/'
+            'v0.2.4/app-arm64-v8a-release.apk',
+        'sizeBytes': 16558134,
+      },
+    );
+    final update = await NativeReelCountGateway().checkForUpdate();
+    expect(update?.version, '0.2.4');
+    expect(update?.sizeBytes, 16558134);
+    expect(update?.apkUrl, contains('app-arm64-v8a-release.apk'));
+
+    answer((call) => null);
+    expect(await NativeReelCountGateway().checkForUpdate(), isNull);
+  });
+
+  test('downloadUpdate sends the url, version and size', () async {
+    answer((call) => null);
+    await NativeReelCountGateway().downloadUpdate(
+      const AppUpdate(
+        version: '0.2.4',
+        apkUrl: 'https://github.com/example/app.apk',
+        sizeBytes: 10,
+      ),
+    );
+
+    expect(calls.single.method, 'downloadUpdate');
+    expect(calls.single.arguments, {
+      'url': 'https://github.com/example/app.apk',
+      'version': '0.2.4',
+      'sizeBytes': 10,
+    });
+  });
+
+  test(
+    'installUpdate returns the native answer and defaults to false',
+    () async {
+      answer((call) => true);
+      expect(await NativeReelCountGateway().installUpdate(), isTrue);
+
+      answer((call) => null);
+      expect(await NativeReelCountGateway().installUpdate(), isFalse);
+    },
+  );
+
+  test('updateProgress events are parsed from the event map', () {
+    final event = eventFromPlatform({
+      'event': 'updateProgress',
+      'received': 512,
+      'total': 2048,
+    });
+    expect(event, isA<UpdateProgressEvent>());
+    event as UpdateProgressEvent;
+    expect(event.received, 512);
+    expect(event.total, 2048);
+  });
+
   test(
     'getTrackedApps falls back to known names when the call fails',
     () async {

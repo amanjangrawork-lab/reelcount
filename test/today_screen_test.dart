@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:reelcount/models/models.dart';
@@ -155,5 +157,85 @@ void main() {
     await pumpToday(tester);
 
     expect(find.text('No supported app found on this phone.'), findsOneWidget);
+  });
+
+  const update = AppUpdate(
+    version: '0.2.4',
+    apkUrl:
+        'https://github.com/amanjangrawork-lab/reelcount/releases/download/'
+        'v0.2.4/app-arm64-v8a-release.apk',
+    sizeBytes: 2000,
+  );
+
+  testWidgets('shows the update card when a newer release exists', (
+    tester,
+  ) async {
+    gateway.availableUpdate = update;
+    await pumpToday(tester);
+    expect(find.text('Update available · v0.2.4'), findsOneWidget);
+    expect(find.text('Update to v0.2.4'), findsOneWidget);
+    expect(gateway.calls, contains('checkForUpdate'));
+  });
+
+  testWidgets('shows no update card when the app is current', (tester) async {
+    await pumpToday(tester);
+    expect(find.textContaining('Update available'), findsNothing);
+  });
+
+  testWidgets('update button downloads, shows progress, then installs', (
+    tester,
+  ) async {
+    gateway
+      ..availableUpdate = update
+      ..downloadGate = Completer<void>();
+    await pumpToday(tester);
+
+    await tester.tap(find.text('Update to v0.2.4'));
+    await tester.pump();
+    expect(gateway.calls, contains('downloadUpdate'));
+    expect(find.text('Downloading update… 0%'), findsOneWidget);
+
+    gateway.addEvent(const UpdateProgressEvent(1000, 2000));
+    await tester.pump();
+    expect(find.text('Downloading update… 50%'), findsOneWidget);
+
+    gateway.downloadGate!.complete();
+    await tester.pumpAndSettle();
+
+    expect(gateway.calls, contains('installUpdate'));
+    expect(find.text('Update to v0.2.4'), findsOneWidget);
+  });
+
+  testWidgets('asks for install permission when Android opens settings', (
+    tester,
+  ) async {
+    gateway
+      ..availableUpdate = update
+      ..installOpensSettings = true;
+    await pumpToday(tester);
+
+    await tester.tap(find.text('Update to v0.2.4'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('Allow "Install unknown apps" for ReelCount'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('shows an error when the update download fails', (tester) async {
+    gateway
+      ..availableUpdate = update
+      ..failUpdateDownload = true;
+    await pumpToday(tester);
+
+    await tester.tap(find.text('Update to v0.2.4'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('Could not download the update'),
+      findsOneWidget,
+    );
+    expect(gateway.calls, isNot(contains('installUpdate')));
   });
 }
