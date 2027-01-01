@@ -90,7 +90,7 @@ flutter {
 
 dependencies {
     // Kotlin + AndroidX basics.
-    implementation("androidx.core:core-ktx:1.17.0")
+    implementation("androidx.core:core-ktx:1.20.0")
     implementation("androidx.appcompat:appcompat:1.7.1")
 
     // Coroutines for database work off the main thread.
