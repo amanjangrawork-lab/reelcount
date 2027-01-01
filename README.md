@@ -236,6 +236,8 @@ EventChannel (`com.reelcount/events`); Dart talks to it only through
   configured. The `v0.2.4` GitHub release is such a build: use it for testing,
   and uninstall older builds before installing. Set up
   `android/keystore.properties` before a production release.
+- The development signing key used in earlier builds was published in Git history
+  with a known password. Treat it as compromised and never use it for a release.
 
 ## Docs
 

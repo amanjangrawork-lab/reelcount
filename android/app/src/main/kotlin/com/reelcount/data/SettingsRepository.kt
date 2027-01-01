@@ -45,6 +45,16 @@ class SettingsRepository private constructor(context: Context) {
     @Volatile
     private var pendingDbWrite: Boolean = false
 
+    /** Persisted mirror of [pendingDbWrite], so a process death cannot make
+     *  [refreshFromDatabase] adopt a stale Room row after a failed/interrupted
+     *  write. */
+    private fun isPendingDbWritePersisted(): Boolean =
+        prefs.getBoolean(KEY_PENDING_DB_WRITE, false)
+
+    private fun setPendingDbWritePersisted(value: Boolean) {
+        prefs.edit().putBoolean(KEY_PENDING_DB_WRITE, value).apply()
+    }
+
     fun current(): ReelCountSettings = cached
 
     fun updateLimit(limit: Int) {
@@ -87,8 +97,10 @@ class SettingsRepository private constructor(context: Context) {
     /** Reloads the snapshot from Room, called at startup and on service connect. */
     suspend fun refreshFromDatabase() =
         withContext(Dispatchers.IO) {
-            if (pendingDbWrite) {
-                pendingDbWrite = !mirrorToRoom(cached)
+            if (pendingDbWrite || isPendingDbWritePersisted()) {
+                val ok = mirrorToRoom(cached)
+                pendingDbWrite = !ok
+                if (ok) setPendingDbWritePersisted(false)
                 return@withContext
             }
 
@@ -112,6 +124,7 @@ class SettingsRepository private constructor(context: Context) {
         // Mark the mirror as pending before launching, so a process death in
         // between cannot make refreshFromDatabase adopt a stale Room row.
         pendingDbWrite = true
+        setPendingDbWritePersisted(true)
         val generation =
             synchronized(generationLock) {
                 writeGeneration += 1
@@ -124,6 +137,7 @@ class SettingsRepository private constructor(context: Context) {
             val isNewest = synchronized(generationLock) { generation == writeGeneration }
             if (isNewest) {
                 pendingDbWrite = !ok
+                if (ok) setPendingDbWritePersisted(false)
             }
         }
     }
@@ -180,6 +194,7 @@ class SettingsRepository private constructor(context: Context) {
         private const val KEY_OVERLAY_ENABLED = "overlay_enabled"
         private const val KEY_ALL_DAY_LOCK_UNTIL = "all_day_lock_until"
         private const val KEY_PER_APP = "per_app_toggles"
+        private const val KEY_PENDING_DB_WRITE = "settings_pending_db_write"
 
         @Volatile
         private var instance: SettingsRepository? = null

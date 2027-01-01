@@ -1,3 +1,8 @@
+# Audit artifacts (local only, may contain sensitive findings)
+AUDIT_REPORT.md
+AUDIT_PROGRESS.md
+AUDIT_REMEDIATION.md
+
 # Miscellaneous
 *.class
 *.log
