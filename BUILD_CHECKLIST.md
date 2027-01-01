@@ -24,11 +24,14 @@ or, for an APK only:
 
 ```bash
 flutter build apk --debug
-flutter build apk --release --obfuscate --split-debug-info=build/symbols
+flutter build apk --release --obfuscate --split-debug-info=build/symbols --split-per-abi
 ```
 
-Install the built APK with `adb install -r build/app/outputs/flutter-apk/app-release.apk`
-or by copying it to the phone.
+The release build makes one APK per CPU type: `app-arm64-v8a-release.apk`,
+`app-armeabi-v7a-release.apk` and `app-x86_64-release.apk`.
+Install the one for your phone with
+`adb install -r build/app/outputs/flutter-apk/app-arm64-v8a-release.apk`, or copy
+it to the phone.
 
 ## 3. On the phone, first launch
 
@@ -45,14 +48,17 @@ or by copying it to the phone.
 ## 3b. Install a published or CI build
 
 Easiest: open the [latest release](https://github.com/amanjangrawork-lab/reelcount/releases/latest)
-on your phone and download `app-release.apk`.
+on your phone and download `app-arm64-v8a-release.apk` (most phones) or
+`app-armeabi-v7a-release.apk` (older 32-bit phones).
 
 From CI:
 
 1. Open the **Actions** run on github.com in a **mobile browser** — the GitHub
    mobile app cannot download artifacts.
 2. Scroll to **Artifacts** at the bottom and tap **reelcount-apks**.
-3. Unzip it (Files by Google, or ZArchiver) and install **`app-release.apk`**.
+3. Unzip it (Files by Google, or ZArchiver) and install
+   **`app-arm64-v8a-release.apk`** (or `app-armeabi-v7a-release.apk` on a 32-bit
+   phone).
    The debug APK needs the Flutter tool / Metro-like dev connection running on a
    computer, so install the release build on its own.
 4. Allow "install unknown apps" for the browser or files app when asked, and pass
@@ -96,9 +102,10 @@ From CI:
 - `./gradlew :app:testDebugUnitTest` — detection rules, blocking policy,
   settings logic, JSON helpers, tracked-app table, Room DAO (Robolectric) and
   exported schema.
-- `flutter build apk --debug` and `flutter build apk --release --obfuscate` —
-  compilation, resource linking, manifest merging and the R8/ProGuard path.
-- `apkanalyzer` confirms the release APK declares no `INTERNET` permission.
+- `flutter build apk --debug` and `flutter build apk --release --obfuscate
+  --split-per-abi` — compilation, resource linking, manifest merging and the
+  R8/ProGuard path.
+- `apkanalyzer` confirms each release APK declares no `INTERNET` permission.
 - Both APKs are uploaded as the `reelcount-apks` artifact, and the Room schema
   as `room-schemas`.
 

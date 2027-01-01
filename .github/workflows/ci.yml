@@ -86,24 +86,26 @@ jobs:
 
       # The release build is the only path that runs R8 with the project's
       # ProGuard rules, so CI has to build it or those rules stay unverified.
-      - name: Build release APK
-        run: flutter build apk --release --obfuscate --split-debug-info=build/symbols
+      - name: Build release APKs
+        run: flutter build apk --release --obfuscate --split-debug-info=build/symbols --split-per-abi
 
-      - name: Verify release APK has no INTERNET permission
+      - name: Verify release APKs have no INTERNET permission
         run: |
-          APK=build/app/outputs/flutter-apk/app-release.apk
           APKANALYZER="$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer"
-          if [ -x "$APKANALYZER" ]; then
-            PERMISSIONS="$("$APKANALYZER" manifest permissions "$APK")"
-          else
-            AAPT="$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -n 1)"
-            PERMISSIONS="$("$AAPT" dump badging "$APK" | grep 'uses-permission' || true)"
-          fi
-          echo "$PERMISSIONS"
-          if echo "$PERMISSIONS" | grep -q 'android.permission.INTERNET'; then
-            echo "Release APK must not declare INTERNET" >&2
-            exit 1
-          fi
+          AAPT="$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -n 1)"
+          for APK in build/app/outputs/flutter-apk/app-*-release.apk; do
+            echo "== $APK"
+            if [ -x "$APKANALYZER" ]; then
+              PERMISSIONS="$("$APKANALYZER" manifest permissions "$APK")"
+            else
+              PERMISSIONS="$("$AAPT" dump badging "$APK" | grep 'uses-permission' || true)"
+            fi
+            echo "$PERMISSIONS"
+            if echo "$PERMISSIONS" | grep -q 'android.permission.INTERNET'; then
+              echo "Release APK must not declare INTERNET" >&2
+              exit 1
+            fi
+          done
 
       - name: Upload test reports
         if: failure()

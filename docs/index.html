@@ -47,11 +47,12 @@
             limit. Everything stays on your device.
           </p>
           <div class="actions">
-            <a class="button primary" href="https://github.com/amanjangrawork-lab/reelcount/releases/download/v0.2.2/app-release.apk">
-              Download APK <span class="button-note">v0.2.2</span>
+            <a class="button primary" href="https://github.com/amanjangrawork-lab/reelcount/releases/download/v0.2.3/app-arm64-v8a-release.apk">
+              Download APK <span class="button-note">v0.2.3 · 15.8 MB</span>
             </a>
             <a class="button secondary" href="https://github.com/amanjangrawork-lab/reelcount">View source on GitHub</a>
           </div>
+          <p class="fine-print">For most phones. Older 32-bit phones: <a href="https://github.com/amanjangrawork-lab/reelcount/releases/download/v0.2.3/app-armeabi-v7a-release.apk">download the armv7 APK (13.3 MB)</a>.</p>
           <p class="fine-print">No internet permission in the release build. No ads. No analytics. No account.</p>
         </div>
 
@@ -160,18 +161,18 @@
           <div class="release-head">
             <div>
               <p class="release-tag">Latest release</p>
-              <h3>v0.2.2 <span class="badge">Current</span></h3>
-              <p class="release-date">31 December 2026 · Android 10+ · 43.7 MB · arm64 and armv7</p>
+              <h3>v0.2.3 <span class="badge">Current</span></h3>
+              <p class="release-date">1 January 2027 · Android 10+ · 15.8 MB (arm64) · 13.3 MB (armv7)</p>
             </div>
-            <a class="button primary" href="https://github.com/amanjangrawork-lab/reelcount/releases/download/v0.2.2/app-release.apk">
-              Download app-release.apk
+            <a class="button primary" href="https://github.com/amanjangrawork-lab/reelcount/releases/download/v0.2.3/app-arm64-v8a-release.apk">
+              Download app-arm64-v8a-release.apk
             </a>
           </div>
           <p class="release-summary">
-            Accessibility, reliability, test and CI pass. Higher contrast, screen-reader
-            labels for charts and the overlay pill, hidden tabs stop reloading on every
-            count, the foreground service no longer blocks the main thread, and the build
-            adds Room DAO tests plus a UI smoke test. Counting rules did not change.
+            New app icon: a green square with the white three-bar mark, plus an Android
+            adaptive icon for themed launchers. The release now comes as one small APK
+            per phone CPU type, so the download is about 15 MB instead of 46 MB. Counting
+            rules did not change.
           </p>
           <p class="notice" role="note">
             <strong>Development build:</strong> this APK is signed with the Android debug key.
@@ -179,6 +180,8 @@
             needs the maintainer's private signing key.
           </p>
           <div class="release-links">
+            <a href="https://github.com/amanjangrawork-lab/reelcount/releases/download/v0.2.3/app-armeabi-v7a-release.apk">32-bit armv7 APK (13.3 MB)</a>
+            <a href="https://github.com/amanjangrawork-lab/reelcount/releases/download/v0.2.3/app-x86_64-release.apk">x86_64 APK for emulators (17.0 MB)</a>
             <a href="https://github.com/amanjangrawork-lab/reelcount/releases">All releases on GitHub</a>
             <a href="https://github.com/amanjangrawork-lab/reelcount/blob/master/CHANGELOG.md">Full changelog</a>
             <a href="https://github.com/amanjangrawork-lab/reelcount#build">Build from source</a>
@@ -189,7 +192,7 @@
           <div>
             <h3>Install on your phone</h3>
             <ol class="install-steps">
-              <li>Download <code>app-release.apk</code> on your Android phone.</li>
+              <li>Download <code>app-arm64-v8a-release.apk</code> on your Android phone. For an older 32-bit phone, download <code>app-armeabi-v7a-release.apk</code>.</li>
               <li>Open the file. If Android asks, allow your browser or file manager to install unknown apps.</li>
               <li>If Android 13+ blocks the Accessibility switch, open <strong>Settings → Apps → ReelCount → three-dot menu → Allow restricted settings</strong>, then try again.</li>
               <li>Open ReelCount, accept the consent screen and turn on the Accessibility Service in onboarding.</li>
@@ -198,7 +201,7 @@
           <aside class="side-card" aria-labelledby="needs-title">
             <h3 id="needs-title">What you need</h3>
             <ul class="tick-list">
-              <li>Android 10 or newer</li>
+              <li>Android 10 or newer on an arm64 or armv7 phone</li>
               <li>Instagram, YouTube, Facebook or Snapchat installed</li>
               <li>Permission to install apps from your browser or file manager</li>
             </ul>
@@ -225,7 +228,13 @@
             </thead>
             <tbody>
               <tr>
-                <th scope="row">v0.2.2 <span class="badge">Latest</span></th>
+                <th scope="row">v0.2.3 <span class="badge">Latest</span></th>
+                <td>1 Jan 2027</td>
+                <td>New app icon and one small APK per phone CPU type (13-17 MB instead of 46 MB).</td>
+                <td><a href="https://github.com/amanjangrawork-lab/reelcount/releases/download/v0.2.3/app-arm64-v8a-release.apk">arm64</a> · <a href="https://github.com/amanjangrawork-lab/reelcount/releases/download/v0.2.3/app-armeabi-v7a-release.apk">armv7</a></td>
+              </tr>
+              <tr>
+                <th scope="row">v0.2.2</th>
                 <td>31 Dec 2026</td>
                 <td>Accessibility, reliability, tests and CI fixes. First release with an APK.</td>
                 <td><a href="https://github.com/amanjangrawork-lab/reelcount/releases/download/v0.2.2/app-release.apk">APK</a></td>
@@ -251,7 +260,7 @@
             </tbody>
           </table>
         </div>
-        <p class="small">Only v0.2.2 has a prebuilt APK. Newer releases, if any, appear on the <a href="https://github.com/amanjangrawork-lab/reelcount/releases">GitHub releases page</a>.</p>
+        <p class="small">Only v0.2.2 and v0.2.3 have prebuilt APKs. Newer releases, if any, appear on the <a href="https://github.com/amanjangrawork-lab/reelcount/releases">GitHub releases page</a>.</p>
       </div>
     </section>
 

@@ -18,7 +18,9 @@ same Room database as the earlier React Native build.
 ReelCount is not on Google Play. You install it from the GitHub release.
 
 1. Open the [latest release](https://github.com/amanjangrawork-lab/reelcount/releases/latest)
-   and download `app-release.apk`.
+   and download `app-arm64-v8a-release.apk` for most phones, or
+   `app-armeabi-v7a-release.apk` for an older 32-bit phone. Each APK carries
+   only the code for that CPU type, so it is about 14-16 MB instead of 46 MB.
 2. Open the file on your phone. Allow "install unknown apps" when Android asks.
 3. On Android 13+, Android may block the Accessibility switch for sideloaded
    apps. Open **Settings -> Apps -> ReelCount -> three-dot menu -> Allow
@@ -26,8 +28,8 @@ ReelCount is not on Google Play. You install it from the GitHub release.
 4. Open ReelCount, read the consent screen and turn on the Accessibility
    Service.
 
-Needs Android 10 or newer on an arm64 or armv7 phone. The `v0.2.2` APK is a
-development build signed with the debug key. Uninstall an older ReelCount build
+Needs Android 10 or newer on an arm64 or armv7 phone. The `v0.2.3` APKs are
+development builds signed with the debug key. Uninstall an older ReelCount build
 before you install it. `BUILD_CHECKLIST.md` has more install details.
 
 ## Features
@@ -61,10 +63,12 @@ before you install it. `BUILD_CHECKLIST.md` has more install details.
 ```bash
 flutter pub get
 flutter build apk --debug
-flutter build apk --release --obfuscate --split-debug-info=build/symbols
+flutter build apk --release --obfuscate --split-debug-info=build/symbols --split-per-abi
 ```
 
-The release APK lands in `build/app/outputs/flutter-apk/app-release.apk`.
+The release APKs land in `build/app/outputs/flutter-apk/`:
+`app-arm64-v8a-release.apk` (most phones), `app-armeabi-v7a-release.apk`
+(older 32-bit phones) and `app-x86_64-release.apk` (emulators).
 The obfuscation flags strip Dart symbol names; keep `build/symbols` private so
 crash traces can be read later.
 To sign it with a private keystore, create `android/keystore.properties`
@@ -82,7 +86,7 @@ key so local builds still work. Do not distribute a build signed with the debug
 key. To install a release APK:
 
 ```bash
-adb install -r build/app/outputs/flutter-apk/app-release.apk
+adb install -r build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
 ```
 
 See `BUILD_CHECKLIST.md` for sideloading steps, on-phone first launch and OEM
@@ -95,7 +99,7 @@ flutter analyze
 dart format --output=none --set-exit-if-changed lib test
 flutter test
 flutter build apk --debug
-flutter build apk --release --obfuscate --split-debug-info=build/symbols
+flutter build apk --release --obfuscate --split-debug-info=build/symbols --split-per-abi
 cd android && ./gradlew :app:testDebugUnitTest
 ```
 
@@ -212,7 +216,7 @@ EventChannel (`com.reelcount/events`); Dart talks to it only through
   exercised on a real device: no device automation runs in CI.
 - No in-app screenshots yet; the website uses a layout illustration.
 - Release builds fall back to debug signing when no private keystore is
-  configured. The `v0.2.2` GitHub release is such a build: use it for testing,
+  configured. The `v0.2.3` GitHub release is such a build: use it for testing,
   and uninstall older builds before installing. Set up
   `android/keystore.properties` before a production release.
 

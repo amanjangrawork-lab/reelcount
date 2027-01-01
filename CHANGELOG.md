@@ -5,6 +5,26 @@ All notable changes to ReelCount are documented here. This project follows
 Native app; `0.2.x` and later are the Flutter app (same app id, same signature,
 same Room database).
 
+## [0.2.3] - 2027-01-01
+
+App icon and smaller downloads. Counting rules are unchanged.
+
+### Added
+
+- Real launcher icon: a green rounded square with the white three-bar mark from
+  the website. Android 8+ gets an adaptive icon with separate background,
+  foreground and monochrome layers, so themed-icon launchers tint it too.
+
+### Changed
+
+- Release builds now produce one APK per phone CPU type with `--split-per-abi`:
+  `app-arm64-v8a-release.apk` (15.8 MB), `app-armeabi-v7a-release.apk`
+  (13.3 MB) and `app-x86_64-release.apk` (17.0 MB). Before, one APK carried all
+  three copies of the Flutter engine (45.8 MB).
+- CI builds the split release APKs and checks each one for the missing `INTERNET`
+  permission.
+- Version bumped to `0.2.3+7`.
+
 ## [0.2.2] - 2026-12-31
 
 Accessibility, reliability, test and CI pass. Counting rules are unchanged.
