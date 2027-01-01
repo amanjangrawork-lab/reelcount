@@ -104,7 +104,7 @@ dependencies {
     // Unit tests run on the JVM. org.json is stubbed in android.jar, so the real
     // implementation is supplied for tests that cover the per-app JSON encoding.
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.json:json:20240303")
+    testImplementation("org.json:json:20261213")
 
     // Room DAO tests run on the JVM with Robolectric, so no device is needed.
     testImplementation("androidx.room:room-testing:2.8.5")
