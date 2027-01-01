@@ -48,8 +48,7 @@ class SettingsRepository private constructor(context: Context) {
     /** Persisted mirror of [pendingDbWrite], so a process death cannot make
      *  [refreshFromDatabase] adopt a stale Room row after a failed/interrupted
      *  write. */
-    private fun isPendingDbWritePersisted(): Boolean =
-        prefs.getBoolean(KEY_PENDING_DB_WRITE, false)
+    private fun isPendingDbWritePersisted(): Boolean = prefs.getBoolean(KEY_PENDING_DB_WRITE, false)
 
     private fun setPendingDbWritePersisted(value: Boolean) {
         prefs.edit().putBoolean(KEY_PENDING_DB_WRITE, value).apply()
