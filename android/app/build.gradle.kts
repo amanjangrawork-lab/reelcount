@@ -27,7 +27,9 @@ plugins {
 
 android {
     namespace = "com.reelcount"
-    compileSdk = flutter.compileSdkVersion
+    // androidx.core 1.20 requires compileSdk 37+. Keep targetSdk at Flutter's
+    // default so runtime behaviour does not change with this bump.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -90,7 +92,7 @@ flutter {
 
 dependencies {
     // Kotlin + AndroidX basics.
-    implementation("androidx.core:core-ktx:1.17.0")
+    implementation("androidx.core:core-ktx:1.20.0")
     implementation("androidx.appcompat:appcompat:1.7.1")
 
     // Coroutines for database work off the main thread.
@@ -104,12 +106,12 @@ dependencies {
     // Unit tests run on the JVM. org.json is stubbed in android.jar, so the real
     // implementation is supplied for tests that cover the per-app JSON encoding.
     testImplementation("junit:junit:4.13.2")
-    testImplementation("org.json:json:20240303")
+    testImplementation("org.json:json:20261213")
 
     // Room DAO tests run on the JVM with Robolectric, so no device is needed.
     testImplementation("androidx.room:room-testing:2.8.5")
     testImplementation("androidx.test:core:1.7.0")
-    testImplementation("org.robolectric:robolectric:4.16")
+    testImplementation("org.robolectric:robolectric:4.18.1")
 }
 
 // Room schema export: committed under android/app/schemas so migrations can be
