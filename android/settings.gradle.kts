@@ -23,7 +23,7 @@ plugins {
     // Pinned below 2.5.0: CodeQL's Kotlin extractor rejects 2.5.0
     // ("supports versions below 2.4.30"), which breaks the CodeQL build.
     // Bump once CodeQL supports it; Dependabot PR for 2.5.0 stays open.
-    id("org.jetbrains.kotlin.android") version "2.4.20" apply false
+    id("org.jetbrains.kotlin.android") version "2.5.0" apply false
     id("com.google.devtools.ksp") version "2.3.16" apply false
 }
 
