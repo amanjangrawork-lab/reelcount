@@ -43,12 +43,20 @@ class _TodayScreenState extends State<TodayScreen> {
 
   late final StreamSubscription<ReelCountEvent> _events;
 
+  /// Discards results from loads a newer load has already overtaken.
+  int _loadGen = 0;
+
   @override
   void initState() {
     super.initState();
     _load();
     _checkForUpdate();
-    _events = widget.gateway.events.listen(_onEvent);
+    _events = widget.gateway.events.listen(
+      _onEvent,
+      // A platform stream error keeps the last shown state; the gateway
+      // resets its cached stream so the next listener can resubscribe.
+      onError: (Object error, StackTrace stackTrace) {},
+    );
   }
 
   @override
@@ -66,15 +74,16 @@ class _TodayScreenState extends State<TodayScreen> {
 
   /// Refreshes the limit and block switch after a change made in Settings.
   Future<void> _reloadSettings() async {
+    final gen = ++_loadGen;
     try {
       final settings = await widget.gateway.getSettings();
-      if (!mounted) return;
+      if (!mounted || gen != _loadGen) return;
       setState(() {
         _limit = settings.limit;
         _blockEnabled = settings.blockEnabled;
         _limitHit = settings.blockEnabled && _total >= settings.limit;
       });
-    } on Exception {
+    } on Object {
       // Keep the current values if the reload fails.
     }
   }
@@ -110,8 +119,10 @@ class _TodayScreenState extends State<TodayScreen> {
         });
       case LimitReachedEvent():
         setState(() => _limitHit = true);
-      case BlockStateEvent():
-        break;
+      case BlockStateEvent(:final blocked):
+        // The five-minute dismissal (or a lock ending) emits this; without
+        // it the Today card kept claiming the limit was being enforced.
+        setState(() => _limitHit = blocked && _blockEnabled);
       case UpdateProgressEvent():
         break;
     }
@@ -123,7 +134,7 @@ class _TodayScreenState extends State<TodayScreen> {
       final update = await widget.gateway.checkForUpdate();
       if (!mounted) return;
       setState(() => _update = update);
-    } on Exception {
+    } on Object {
       // Keep any banner already shown; the next refresh tries again.
     }
   }
@@ -139,7 +150,24 @@ class _TodayScreenState extends State<TodayScreen> {
     });
     try {
       await widget.gateway.downloadUpdate(update);
+    } on Object {
+      // Includes Error subtypes (for example a TypeError from the channel),
+      // which `on Exception` would miss and leave the button stuck forever.
       if (!mounted) return;
+      setState(() => _updating = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Could not download the update. Check your connection and try '
+            'again.',
+          ),
+          backgroundColor: AppColors.danger,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+    try {
       final started = await widget.gateway.installUpdate();
       if (!mounted) return;
       setState(() => _updating = false);
@@ -155,14 +183,13 @@ class _TodayScreenState extends State<TodayScreen> {
           ),
         );
       }
-    } on Exception {
+    } on Object {
       if (!mounted) return;
       setState(() => _updating = false);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'Could not download the update. Check your connection and try '
-            'again.',
+            'Could not open the installer for the downloaded update.',
           ),
           backgroundColor: AppColors.danger,
           behavior: SnackBarBehavior.floating,
@@ -172,6 +199,7 @@ class _TodayScreenState extends State<TodayScreen> {
   }
 
   Future<void> _load() async {
+    final gen = ++_loadGen;
     try {
       final gateway = widget.gateway;
       final (total, counts, settings, enabled, apps, days) = await (
@@ -183,7 +211,7 @@ class _TodayScreenState extends State<TodayScreen> {
         gateway.getDailyTotals(8),
       ).wait;
 
-      if (!mounted) return;
+      if (!mounted || gen != _loadGen) return;
       setState(() {
         _total = total;
         _perApp = counts;
@@ -196,15 +224,27 @@ class _TodayScreenState extends State<TodayScreen> {
         _streak = hasCounts(days) ? goodDayStreak(days, settings.limit) : 0;
         _error = null;
       });
-    } on PlatformException catch (error) {
-      if (!mounted) return;
-      setState(() => _error = error.message ?? 'Could not read the counter.');
-    } on ParallelWaitError<Object?, Object?> {
-      // A record wait wraps any one failure in this async Error type.
-      if (!mounted) return;
-      setState(() => _error = 'Could not read the counter.');
-    } on Exception {
-      if (!mounted) return;
+    } on ParallelWaitError<Object?, Object?> catch (error) {
+      // A record wait wraps any one failure in this Error type; unwrap it so
+      // the native message reaches the banner instead of a generic one.
+      if (!mounted || gen != _loadGen) return;
+      // ParallelWaitError's errors are typed per wait arity; read loosely.
+      Object? rawErrors;
+      try {
+        rawErrors = (error as dynamic).errors;
+      } on Object {
+        rawErrors = null;
+      }
+      final causes = rawErrors is Iterable
+          ? rawErrors.whereType<PlatformException>().toList()
+          : const <PlatformException>[];
+      setState(
+        () => _error = causes.isEmpty
+            ? 'Could not read the counter.'
+            : (causes.first.message ?? 'Could not read the counter.'),
+      );
+    } on Object {
+      if (!mounted || gen != _loadGen) return;
       setState(() => _error = 'Could not read the counter.');
     }
   }
@@ -225,7 +265,7 @@ class _TodayScreenState extends State<TodayScreen> {
         _limit = limit;
         _limitHit = _blockEnabled && _total >= limit;
       });
-    } on Exception {
+    } on Object {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(

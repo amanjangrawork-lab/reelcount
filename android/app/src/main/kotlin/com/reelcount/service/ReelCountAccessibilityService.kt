@@ -14,12 +14,15 @@ import com.reelcount.detect.ReelDetector
 import com.reelcount.ui.OverlayManager
 import com.reelcount.ui.ReelBlocker
 import com.reelcount.util.PerAppCounts
+import com.reelcount.util.TimeUtils
 import com.reelcount.util.TrackedApps
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicLong
 
 /**
@@ -37,7 +40,20 @@ import java.util.concurrent.atomic.AtomicLong
  * re-entered by a background app.
  */
 class ReelCountAccessibilityService : AccessibilityService() {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    @Volatile
+    private var scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /**
+     * FIFO single thread for the count pipeline, so counts land in event
+     * order and each count's side effects (notification, pill, blocker) see
+     * a monotonic total instead of racing on Dispatchers.Default.
+     */
+    @Volatile
+    private var countDispatcher =
+        Executors.newSingleThreadExecutor().asCoroutineDispatcher()
+
+    @Volatile
+    private var scopeActive = true
 
     /**
      * Package that currently owns the focused window, or null when the
@@ -68,6 +84,16 @@ class ReelCountAccessibilityService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         Log.i(TAG, "Accessibility service connected")
+
+        // A rebound instance reuses this object after onUnbind: if teardown
+        // cancelled the scope, recreate it instead of launching into a dead
+        // scope (which would silently stop counting forever).
+        if (!scopeActive) {
+            scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+            countDispatcher =
+                Executors.newSingleThreadExecutor().asCoroutineDispatcher()
+            scopeActive = true
+        }
 
         scope.launch {
             runCatching { SettingsRepository.get(applicationContext).refreshFromDatabase() }
@@ -104,6 +130,10 @@ class ReelCountAccessibilityService : AccessibilityService() {
             if (tracked) {
                 refreshPill()
             } else {
+                // Leaving the tracked apps: drop the blocker at once.
+                // Nothing evaluates blocks for untracked packages, so an
+                // orphaned blocker would cover this screen indefinitely.
+                ReelBlocker.get(applicationContext).onForegroundLeft()
                 // Delayed, so a burst of window changes (the limit blocker
                 // stepping out of Reels) cannot make the pill flicker.
                 OverlayManager.get(applicationContext).hidePillSoon()
@@ -150,16 +180,18 @@ class ReelCountAccessibilityService : AccessibilityService() {
     }
 
     override fun onUnbind(intent: Intent?): Boolean {
-        teardown()
+        // Only clean up: the same instance may be rebound later, so the
+        // scope stays alive until onDestroy.
+        teardown(cancelScope = false)
         return super.onUnbind(intent)
     }
 
     override fun onDestroy() {
-        teardown()
+        teardown(cancelScope = true)
         super.onDestroy()
     }
 
-    private fun teardown() {
+    private fun teardown(cancelScope: Boolean) {
         resetReelMode()
         foregroundPackage = null
         lastCountAt.clear()
@@ -167,7 +199,11 @@ class ReelCountAccessibilityService : AccessibilityService() {
         // behind is cosmetic, a full-screen blocker left behind traps the user.
         runCatching { OverlayManager.get(applicationContext).hidePill() }
         runCatching { OverlayManager.get(applicationContext).hideBlocker() }
-        scope.cancel()
+        if (cancelScope) {
+            scope.cancel()
+            countDispatcher.close()
+            scopeActive = false
+        }
     }
 
     private fun resetReelMode() {
@@ -193,7 +229,16 @@ class ReelCountAccessibilityService : AccessibilityService() {
             return
         }
 
-        if (!hasReelNode(root ?: rootInActiveWindow, ids)) {
+        val found =
+            try {
+                hasReelNode(root ?: rootInActiveWindow, ids)
+            } catch (error: IllegalStateException) {
+                // Stale node from a UI that changed mid-traversal; the next
+                // event re-checks. Never let it reach the binder thread.
+                Log.w(TAG, "Window tree changed during search", error)
+                false
+            }
+        if (!found) {
             if (reelModeSince > 0L && now - lastReelSeenAt > REEL_MODE_GRACE_MS) {
                 resetReelMode()
             }
@@ -229,9 +274,12 @@ class ReelCountAccessibilityService : AccessibilityService() {
         }
         lastCountAt[key] = now
 
-        scope.launch {
+        // Capture the day now, on the event thread: evaluating it inside the
+        // coroutine could attribute a pre-midnight scroll to the new day.
+        val epochDay = TimeUtils.todayEpochDay()
+        scope.launch(countDispatcher) {
             try {
-                val row = CountRepository.get(applicationContext).increment(pkg)
+                val row = CountRepository.get(applicationContext).increment(pkg, epochDay)
                 val perApp = PerAppCounts.parse(row.perAppJson)
                 Log.i(TAG, "Counted in $pkg, today ${row.total}")
 
@@ -246,7 +294,8 @@ class ReelCountAccessibilityService : AccessibilityService() {
     }
 
     private fun maybeBlock(pkg: String) {
-        val now = System.currentTimeMillis()
+        // Monotonic clock: a wall-clock jump must not pause throttling.
+        val now = SystemClock.uptimeMillis()
         val previous = lastBlockEvaluateAt.get()
         if (now - previous < 1_000L) {
             return
@@ -290,7 +339,7 @@ class ReelCountAccessibilityService : AccessibilityService() {
             return
         }
         val ids = LinkedHashSet<String>()
-        collectReelLikeIds(rootInActiveWindow, ids, 0)
+        collectReelLikeIds(rootInActiveWindow, ids, 0, intArrayOf(0))
         if (ids.isNotEmpty()) {
             Log.d(TAG, "Reel-like ids in $pkg: $ids")
         }
@@ -301,8 +350,14 @@ class ReelCountAccessibilityService : AccessibilityService() {
         node: AccessibilityNodeInfo?,
         out: MutableSet<String>,
         depth: Int,
+        visited: IntArray,
     ) {
         if (node == null || depth > MAX_TREE_DEPTH || out.size >= MAX_LOGGED_IDS) {
+            return
+        }
+        // Breadth is unbounded in a real window tree; cap the visit budget so
+        // one callback can never walk (and stall on) an entire huge tree.
+        if (++visited[0] > MAX_VISITED_NODES) {
             return
         }
         val short = ReelDetector.shortViewId(node.viewIdResourceName)
@@ -315,7 +370,7 @@ class ReelCountAccessibilityService : AccessibilityService() {
         for (index in 0 until node.childCount) {
             val child = node.getChild(index) ?: continue
             try {
-                collectReelLikeIds(child, out, depth + 1)
+                collectReelLikeIds(child, out, depth + 1, visited)
             } finally {
                 child.recycle()
             }
@@ -331,7 +386,7 @@ class ReelCountAccessibilityService : AccessibilityService() {
         if (root == null) {
             return false
         }
-        return search(root, ids, 0)
+        return search(root, ids, 0, intArrayOf(0))
     }
 
     @Suppress("DEPRECATION")
@@ -339,8 +394,12 @@ class ReelCountAccessibilityService : AccessibilityService() {
         node: AccessibilityNodeInfo?,
         ids: List<String>,
         depth: Int,
+        visited: IntArray,
     ): Boolean {
         if (node == null || depth > MAX_TREE_DEPTH) {
+            return false
+        }
+        if (++visited[0] > MAX_VISITED_NODES) {
             return false
         }
         if (isTrackedReelNode(node, ids)) {
@@ -350,7 +409,7 @@ class ReelCountAccessibilityService : AccessibilityService() {
             val child = node.getChild(index) ?: continue
             val found =
                 try {
-                    search(child, ids, depth + 1)
+                    search(child, ids, depth + 1, visited)
                 } finally {
                     child.recycle()
                 }
@@ -383,6 +442,9 @@ class ReelCountAccessibilityService : AccessibilityService() {
         const val TAG = "ReelCountA11y"
         const val MAX_TREE_DEPTH = 40
         const val MAX_LOGGED_IDS = 40
+
+        /** Hard cap on nodes visited per tree walk (breadth is unbounded). */
+        const val MAX_VISITED_NODES = 1000
 
         /** How long the player may be absent before reel mode ends. */
         const val REEL_MODE_GRACE_MS = 15_000L

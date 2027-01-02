@@ -28,13 +28,17 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   bool _askedForNotifications = false;
   String? _error;
 
+  /// Discards results from refreshes a newer refresh has already overtaken.
+  int _refreshGen = 0;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _refresh();
-    // First run only: this screen is not shown again once onboarding is done.
-    WidgetsBinding.instance.addPostFrameCallback((_) => _askForNotifications());
+    // Read the real permission state first, then ask once if still off.
+    // Asking blind re-prompted users who had already granted, and a slow
+    // first refresh could overwrite a fresh grant with a stale `false`.
+    _refresh().then((_) => _askForNotifications());
   }
 
   @override
@@ -49,6 +53,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   }
 
   Future<void> _refresh() async {
+    final gen = ++_refreshGen;
     try {
       final (accessibility, overlay, notifications) = await (
         widget.gateway.isAccessibilityServiceEnabled(),
@@ -56,19 +61,16 @@ class _OnboardingScreenState extends State<OnboardingScreen>
         widget.gateway.areNotificationsEnabled(),
       ).wait;
 
-      if (!mounted) return;
+      if (!mounted || gen != _refreshGen) return;
       setState(() {
         _accessibilityOn = accessibility;
         _overlayOn = overlay;
         _notificationsOn = notifications;
         _error = null;
       });
-    } on ParallelWaitError<Object?, Object?> {
-      // A record wait wraps any one failure in this async Error type.
-      if (!mounted) return;
-      setState(() => _error = 'Could not read permission state.');
-    } on Exception {
-      if (!mounted) return;
+    } on Object {
+      // Covers ParallelWaitError and other Error subtypes from `.wait`.
+      if (!mounted || gen != _refreshGen) return;
       setState(() => _error = 'Could not read permission state.');
     }
   }
@@ -85,7 +87,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       final granted = await widget.gateway.requestNotificationPermission();
       if (!mounted) return;
       setState(() => _notificationsOn = granted);
-    } on Exception {
+    } on Object {
       if (!mounted) return;
       setState(() => _error = 'Could not ask for notification permission.');
     }
@@ -94,7 +96,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   Future<void> _open(Future<void> Function() action) async {
     try {
       await action();
-    } on Exception {
+    } on Object {
       if (!mounted) return;
       setState(() => _error = 'Could not open settings.');
     }
@@ -110,10 +112,12 @@ class _OnboardingScreenState extends State<OnboardingScreen>
         Spacing.xl,
       ),
       children: [
-        const Text(
-          '📵',
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 44),
+        const ExcludeSemantics(
+          child: Text(
+            '📵',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 44),
+          ),
         ),
         const SizedBox(height: Spacing.sm),
         const Text(

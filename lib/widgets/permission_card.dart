@@ -40,10 +40,11 @@ class PermissionCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                Text(
-                  granted ? '✅' : '⬜️',
-                  semanticsLabel: granted ? 'Enabled' : 'Not enabled',
-                  style: const TextStyle(fontSize: 18),
+                Icon(
+                  granted ? Icons.check_circle : Icons.radio_button_unchecked,
+                  color: granted ? AppColors.successText : AppColors.muted,
+                  size: 22,
+                  semanticLabel: granted ? 'Enabled' : 'Not enabled',
                 ),
               ],
             ),
@@ -57,27 +58,33 @@ class PermissionCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: Spacing.md),
-            Material(
-              color: granted ? AppColors.successSoft : AppColors.underlay,
-              borderRadius: BorderRadius.circular(Radii.small),
-              child: InkWell(
+            Semantics(
+              button: true,
+              label: granted
+                  ? '$title is enabled. Open settings again.'
+                  : '$title. $actionLabel.',
+              child: Material(
+                color: granted ? AppColors.successSoft : AppColors.underlay,
                 borderRadius: BorderRadius.circular(Radii.small),
-                onTap: onPressed,
-                child: Container(
-                  width: double.infinity,
-                  constraints: const BoxConstraints(minHeight: 48),
-                  alignment: Alignment.center,
-                  padding: const EdgeInsets.symmetric(
-                    vertical: Spacing.sm,
-                    horizontal: Spacing.md,
-                  ),
-                  child: Text(
-                    granted ? 'Enabled — open settings again' : actionLabel,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: AppColors.text,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(Radii.small),
+                  onTap: onPressed,
+                  child: Container(
+                    width: double.infinity,
+                    constraints: const BoxConstraints(minHeight: 48),
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(
+                      vertical: Spacing.sm,
+                      horizontal: Spacing.md,
+                    ),
+                    child: Text(
+                      granted ? 'Enabled — open settings again' : actionLabel,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: AppColors.text,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),

@@ -53,9 +53,9 @@ void main() {
     test('a missing map reads as the defaults', () {
       final settings = ReelCountSettings.fromMap(const <Object?, Object?>{});
 
-      expect(settings.limit, 0);
+      expect(settings.limit, ReelCountSettings.defaults.limit);
       expect(settings.blockEnabled, isFalse);
-      expect(settings.overlayEnabled, isFalse);
+      expect(settings.overlayEnabled, isTrue);
       expect(settings.isAppEnabled('com.instagram.android'), isTrue);
     });
 

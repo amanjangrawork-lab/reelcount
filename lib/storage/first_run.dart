@@ -19,15 +19,24 @@ class PrefsFirstRunStore implements FirstRunStore {
   @override
   Future<bool> hasAcceptedConsent() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(_consentKey) == 'accepted';
+    // The stored version must match the current consent text, so a future
+    // text change asks again instead of silently reusing the old accept.
+    return prefs.getString(_consentKey) == 'accepted' &&
+        prefs.getString(_consentVersionKey) == _consentVersion;
   }
 
   @override
   Future<void> acceptConsent() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_consentKey, 'accepted');
-    await prefs.setInt(_consentAtKey, DateTime.now().millisecondsSinceEpoch);
-    await prefs.setString(_consentVersionKey, _consentVersion);
+    final accepted = await prefs.setString(_consentKey, 'accepted');
+    final at = await prefs.setInt(
+      _consentAtKey,
+      DateTime.now().millisecondsSinceEpoch,
+    );
+    final version = await prefs.setString(_consentVersionKey, _consentVersion);
+    if (!accepted || !at || !version) {
+      throw StateError('Could not persist consent');
+    }
   }
 
   @override
@@ -39,6 +48,8 @@ class PrefsFirstRunStore implements FirstRunStore {
   @override
   Future<void> finishOnboarding() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_onboardedKey, 'true');
+    if (!await prefs.setString(_onboardedKey, 'true')) {
+      throw StateError('Could not persist onboarding state');
+    }
   }
 }

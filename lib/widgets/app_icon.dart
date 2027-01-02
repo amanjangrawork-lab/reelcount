@@ -18,35 +18,40 @@ class AppIcon extends StatelessWidget {
     final radius = BorderRadius.circular(size * 0.26);
 
     if (bytes == null || bytes.isEmpty) {
-      return Container(
-        width: size,
-        height: size,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: AppColors.underlay,
-          borderRadius: radius,
-        ),
-        child: Text(
-          name.isEmpty ? '?' : name[0].toUpperCase(),
-          style: TextStyle(
-            color: AppColors.muted,
-            fontSize: size * 0.5,
-            fontWeight: FontWeight.w700,
+      // Decorative next to the app name text, which carries the label.
+      return ExcludeSemantics(
+        child: Container(
+          width: size,
+          height: size,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: AppColors.underlay,
+            borderRadius: radius,
+          ),
+          child: Text(
+            name.isEmpty ? '?' : name[0].toUpperCase(),
+            style: TextStyle(
+              color: AppColors.muted,
+              fontSize: size * 0.5,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
       );
     }
 
-    return ClipRRect(
-      borderRadius: radius,
-      child: Image.memory(
-        bytes,
-        width: size,
-        height: size,
-        fit: BoxFit.cover,
-        gaplessPlayback: true,
-        errorBuilder: (context, error, stack) =>
-            Container(width: size, height: size, color: AppColors.underlay),
+    return ExcludeSemantics(
+      child: ClipRRect(
+        borderRadius: radius,
+        child: Image.memory(
+          bytes,
+          width: size,
+          height: size,
+          fit: BoxFit.cover,
+          gaplessPlayback: true,
+          errorBuilder: (context, error, stack) =>
+              Container(width: size, height: size, color: AppColors.underlay),
+        ),
       ),
     );
   }

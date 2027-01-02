@@ -19,10 +19,10 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
 
-  static const List<({String emoji, String title})> _tabs = [
-    (emoji: '📊', title: 'Today'),
-    (emoji: '📈', title: 'Stats'),
-    (emoji: '⚙️', title: 'Settings'),
+  static const List<({IconData icon, String title})> _tabs = [
+    (icon: Icons.calendar_today, title: 'Today'),
+    (icon: Icons.bar_chart, title: 'Stats'),
+    (icon: Icons.settings, title: 'Settings'),
   ];
 
   @override
@@ -34,7 +34,7 @@ class _HomeShellState extends State<HomeShell> {
         children: [
           TodayScreen(gateway: widget.gateway, isActive: _index == 0),
           StatsScreen(gateway: widget.gateway, isActive: _index == 1),
-          SettingsScreen(gateway: widget.gateway),
+          SettingsScreen(gateway: widget.gateway, isActive: _index == 2),
         ],
       ),
       bottomNavigationBar: NavigationBar(
@@ -45,7 +45,8 @@ class _HomeShellState extends State<HomeShell> {
         destinations: [
           for (final tab in _tabs)
             NavigationDestination(
-              icon: Text(tab.emoji, style: const TextStyle(fontSize: 18)),
+              icon: Icon(tab.icon),
+              selectedIcon: Icon(tab.icon, color: AppColors.accent),
               label: tab.title,
             ),
         ],

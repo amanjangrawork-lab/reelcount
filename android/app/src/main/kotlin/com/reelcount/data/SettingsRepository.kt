@@ -9,8 +9,10 @@ import com.reelcount.util.PerAppCounts
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.concurrent.Executors
 
 /**
  * Single write path for settings.
@@ -36,6 +38,15 @@ class SettingsRepository private constructor(context: Context) {
 
     @Volatile
     private var cached: ReelCountSettings = readFromPrefs(prefs)
+
+    /**
+     * Single-threaded mirror queue. Each write launches its own IO coroutine,
+     * so two Room mirrors could complete out of order and leave the older
+     * snapshot in the database; a FIFO single thread preserves write order.
+     * Lives for the process lifetime, like the repository singleton.
+     */
+    private val mirrorScope =
+        CoroutineScope(SupervisorJob() + Executors.newSingleThreadExecutor().asCoroutineDispatcher())
 
     /**
      * Set when a snapshot could not be mirrored to Room. [refreshFromDatabase]
@@ -103,7 +114,16 @@ class SettingsRepository private constructor(context: Context) {
                 return@withContext
             }
 
+            // Generation at read start: if a write landed while Room was
+            // being read, adopting this older row would revert that write.
+            val generationAtRead =
+                synchronized(generationLock) { writeGeneration }
             val stored = ReelCountDatabase.get(appContext).settingsDao().get() ?: return@withContext
+            val isNewest =
+                synchronized(generationLock) { generationAtRead == writeGeneration }
+            if (!isNewest || pendingDbWrite) {
+                return@withContext
+            }
             val snapshot =
                 ReelCountSettings(
                     limit = ReelCountSettings.coerceLimit(stored.limit),
@@ -129,8 +149,7 @@ class SettingsRepository private constructor(context: Context) {
                 writeGeneration += 1
                 writeGeneration
             }
-        // A short-lived scope per write: no long-lived job is kept alive.
-        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+        mirrorScope.launch {
             val ok = mirrorToRoom(snapshot)
             // Only the newest write may clear the pending flag.
             val isNewest = synchronized(generationLock) { generation == writeGeneration }

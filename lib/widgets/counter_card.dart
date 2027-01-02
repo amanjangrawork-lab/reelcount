@@ -39,18 +39,28 @@ class CounterCard extends StatelessWidget {
               letterSpacing: 0.5,
             ),
           ),
-          TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0, end: total.toDouble()),
-            duration: const Duration(milliseconds: 450),
-            builder: (context, value, _) => Padding(
-              padding: const EdgeInsets.symmetric(vertical: Spacing.xs),
-              child: Text(
-                '${value.round()}',
-                style: TextStyle(
-                  color: state.color,
-                  fontSize: 76,
-                  fontWeight: FontWeight.w800,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+          // One spoken summary for the whole count block, so a screen reader
+          // does not announce every intermediate animation value.
+          Semantics(
+            container: true,
+            label:
+                '$total reels today. ${state.label}. '
+                'Daily limit $limit.',
+            child: ExcludeSemantics(
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: 0, end: total.toDouble()),
+                duration: const Duration(milliseconds: 450),
+                builder: (context, value, _) => Padding(
+                  padding: const EdgeInsets.symmetric(vertical: Spacing.xs),
+                  child: Text(
+                    '${value.round()}',
+                    style: TextStyle(
+                      color: state.color,
+                      fontSize: 76,
+                      fontWeight: FontWeight.w800,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -58,10 +68,13 @@ class CounterCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(
-                state.emoji,
-                semanticsLabel: state.label,
-                style: const TextStyle(fontSize: 18),
+              Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(
+                  color: state.color,
+                  shape: BoxShape.circle,
+                ),
               ),
               const SizedBox(width: Spacing.sm),
               Text(
@@ -82,24 +95,33 @@ class CounterCard extends StatelessWidget {
               minHeight: 10,
               backgroundColor: AppColors.underlay,
               valueColor: AlwaysStoppedAnimation<Color>(state.color),
+              semanticsLabel: '$total of $limit reels',
+              semanticsValue:
+                  '${limit > 0 ? ((total / limit) * 100).round().clamp(0, 100) : 0}%',
             ),
           ),
           const SizedBox(height: Spacing.sm),
-          InkWell(
-            onTap: onEditLimit,
-            borderRadius: BorderRadius.circular(8),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: Spacing.md,
-                vertical: Spacing.sm,
-              ),
-              child: Text(
-                '$total of $limit daily limit · change',
-                style: const TextStyle(
-                  color: AppColors.muted,
-                  fontSize: 12,
-                  decoration: TextDecoration.underline,
-                  decorationColor: AppColors.muted,
+          Semantics(
+            button: true,
+            label: 'Change daily limit, currently $limit reels',
+            child: InkWell(
+              onTap: onEditLimit,
+              borderRadius: BorderRadius.circular(8),
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 48),
+                alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: Spacing.md,
+                  vertical: Spacing.sm,
+                ),
+                child: Text(
+                  '$total of $limit daily limit · change',
+                  style: const TextStyle(
+                    color: AppColors.muted,
+                    fontSize: 12,
+                    decoration: TextDecoration.underline,
+                    decorationColor: AppColors.muted,
+                  ),
                 ),
               ),
             ),

@@ -29,6 +29,13 @@ class _StatsScreenState extends State<StatsScreen> {
 
   late final StreamSubscription<ReelCountEvent> _events;
 
+  /// Discards results from loads a newer load has already overtaken.
+  int _loadGen = 0;
+
+  /// Coalesces the per-reel event stream: scrolling can count several reels
+  /// a second, and each full reload used to fire four native calls.
+  Timer? _reloadTimer;
+
   @override
   void initState() {
     super.initState();
@@ -36,11 +43,12 @@ class _StatsScreenState extends State<StatsScreen> {
     _events = widget.gateway.events.listen((event) {
       if (event is! ReelCountedEvent) return;
       if (widget.isActive) {
-        _load();
+        _reloadTimer?.cancel();
+        _reloadTimer = Timer(const Duration(milliseconds: 600), _load);
       } else {
         _pendingRefresh = true;
       }
-    });
+    }, onError: (Object error, StackTrace stackTrace) {});
   }
 
   @override
@@ -54,11 +62,13 @@ class _StatsScreenState extends State<StatsScreen> {
 
   @override
   void dispose() {
+    _reloadTimer?.cancel();
     _events.cancel();
     super.dispose();
   }
 
   Future<void> _load() async {
+    final gen = ++_loadGen;
     try {
       final gateway = widget.gateway;
       final (week, month, summary, apps) = await (
@@ -68,7 +78,7 @@ class _StatsScreenState extends State<StatsScreen> {
         gateway.getTrackedApps(),
       ).wait;
 
-      if (!mounted) return;
+      if (!mounted || gen != _loadGen) return;
       setState(() {
         _week = week;
         _month = month;
@@ -76,12 +86,9 @@ class _StatsScreenState extends State<StatsScreen> {
         _apps = apps;
         _error = null;
       });
-    } on ParallelWaitError<Object?, Object?> {
-      // A record wait wraps any one failure in this async Error type.
-      if (!mounted) return;
-      setState(() => _error = 'Could not load stats.');
-    } on Exception {
-      if (!mounted) return;
+    } on Object {
+      // Covers ParallelWaitError and other Error subtypes from `.wait`.
+      if (!mounted || gen != _loadGen) return;
       setState(() => _error = 'Could not load stats.');
     }
   }

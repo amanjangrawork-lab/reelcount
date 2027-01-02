@@ -259,7 +259,32 @@ class OverlayManager private constructor(context: Context) {
         runCatching {
             windowManager.removeView(view)
             windowManager.addView(view, params)
-        }.onFailure { Log.w(TAG, "Could not raise the counter", it) }
+        }.onFailure { error ->
+            Log.w(TAG, "Could not raise the counter", error)
+            // The view was removed but not re-added. Clear the shown state so
+            // the next refresh recreates the pill instead of believing a
+            // detached view is still on screen forever.
+            pill = null
+            pillParams = null
+            titleView = null
+            detailView = null
+            statusView = null
+            expanded = false
+        }
+    }
+
+    /**
+     * Keeps the pill reachable after rotation, display-size changes, or a
+     * drag off-screen: the stored position is clamped to the current display.
+     */
+    private fun clampedPosition(
+        x: Int,
+        y: Int,
+    ): Pair<Int, Int> {
+        val metrics = appContext.resources.displayMetrics
+        val maxX = (metrics.widthPixels - dp(48)).coerceAtLeast(0)
+        val maxY = (metrics.heightPixels - dp(48)).coerceAtLeast(0)
+        return x.coerceIn(0, maxX) to y.coerceIn(0, maxY)
     }
 
     private fun ensurePillShown() {
@@ -283,8 +308,13 @@ class OverlayManager private constructor(context: Context) {
                 PixelFormat.TRANSLUCENT,
             ).apply {
                 gravity = Gravity.TOP or Gravity.START
-                x = prefs.getInt(KEY_X, dp(16))
-                y = prefs.getInt(KEY_Y, dp(120))
+                val (clampedX, clampedY) =
+                    clampedPosition(
+                        prefs.getInt(KEY_X, dp(16)),
+                        prefs.getInt(KEY_Y, dp(120)),
+                    )
+                x = clampedX
+                y = clampedY
             }
 
         runCatching { windowManager.addView(view, params) }
@@ -455,8 +485,10 @@ class OverlayManager private constructor(context: Context) {
                     }
 
                     if (dragging) {
-                        params.x = initialX + deltaX
-                        params.y = initialY + deltaY
+                        val (clampedX, clampedY) =
+                            clampedPosition(initialX + deltaX, initialY + deltaY)
+                        params.x = clampedX
+                        params.y = clampedY
                         runCatching { windowManager.updateViewLayout(view, params) }
                     }
                     return true

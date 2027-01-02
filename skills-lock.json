@@ -63,11 +63,25 @@
       "source": "briiirussell/cybersecurity-skills",
       "sourceType": "github"
     },
+    "design-polish": {
+      "commit": "5db2b8ca817b0163deac5c5a09adda80dc62652c",
+      "computedHash": "6f8a7015d0c916a7b3ca9574ffedb4b2beb243a9687bc046cf487428c41d6e4b",
+      "skillPath": "skills/design-polish/SKILL.md",
+      "source": "ChunkyTofuStudios/flutter-skills",
+      "sourceType": "github"
+    },
     "flutter-dart-code-review": {
       "commit": "e9d7b7fea1f123b175ae11730b3ddb9af27930d9",
       "computedHash": "d05b112db73ee5779188d24e3ecef1f065d428231f69f943d9cd60f0c48cc075",
       "skillPath": "skills/flutter-dart-code-review/SKILL.md",
       "source": "affaan-m/ECC",
+      "sourceType": "github"
+    },
+    "flutter-debugging": {
+      "commit": "05b0f4d00e9487939d7e29c45f9f1c39173011f0",
+      "computedHash": "2d955d06cb534109b2ed594d1d5bc39744f939d5ddef707f7549ece3473acc19",
+      "skillPath": "skills/flutter/flutter-debugging/SKILL.md",
+      "source": "dhruvanbhalara/skills",
       "sourceType": "github"
     },
     "flutter-expert": {
@@ -98,6 +112,20 @@
       "source": "aj-geddes/useful-ai-prompts",
       "sourceType": "github"
     },
+    "mobile-android-design": {
+      "commit": "6bd882757248cbe78282d8625b61fec169bf3045",
+      "computedHash": "55efd53301a7dedb208b426587aa66672e3450449c59f4729340f5fa1b96f7ff",
+      "skillPath": "plugins/ui-design/skills/mobile-android-design/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    },
+    "mobile-app-ui-design": {
+      "commit": "0ad61f025fc647417d4b8fb0ca786cb493c5156a",
+      "computedHash": "a7f5257845f24d24195d41dd2be378dc30843e5a50536ad0e96ebd2c65021341",
+      "skillPath": "SKILL.md",
+      "source": "ceorkm/mobile-app-ui-design",
+      "sourceType": "github"
+    },
     "mobile-code-review": {
       "commit": "65d4efd2cd0b081d52101e9708792b944e4ddebb",
       "computedHash": "30f62bf1fa5472f3b409bf069fab4e67a065122f9b04be0bce416788fc8af901",
@@ -126,6 +154,13 @@
       "source": "VeryGoodOpenSource/vgv-ai-flutter-plugin",
       "sourceType": "github"
     },
+    "systematic-debugging": {
+      "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "computedHash": "14693affd1af7c3c480d49856f25f3315dd19c418d9ec554da4890f533825153",
+      "skillPath": "skills/systematic-debugging/SKILL.md",
+      "source": "obra/superpowers",
+      "sourceType": "github"
+    },
     "tech-debt": {
       "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
       "computedHash": "2deda1799b063b0acec4f66b4a3f57be882ff33c08405be3093c98705f55e870",
@@ -138,6 +173,13 @@
       "computedHash": "1ff688c54214d01f4722d5be05b97a9529da029fd2eec1049285e8e70d9719f8",
       "skillPath": "skills/ui-testing/SKILL.md",
       "source": "alinaqi/maggy",
+      "sourceType": "github"
+    },
+    "ui-ux-pro-max": {
+      "commit": "c5bf3c9af7498dd38ffc0cf74b3c244208d42ea6",
+      "computedHash": "c0ef2d65d90faebbd6e7a6b2a3a0345f88c514d0e457f055dcafe3b90755c89c",
+      "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
       "sourceType": "github"
     }
   },

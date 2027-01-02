@@ -136,6 +136,25 @@ void main() {
     );
   });
 
+  testWidgets('clears the limit line when the block is dismissed', (
+    tester,
+  ) async {
+    gateway.todayCount = 100;
+    await pumpToday(tester);
+    expect(
+      find.text('Limit reached — ReelCount is stepping in.'),
+      findsOneWidget,
+    );
+
+    gateway.addEvent(const BlockStateEvent(false));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Limit reached — ReelCount is stepping in.'),
+      findsNothing,
+    );
+  });
+
   testWidgets('warns when the accessibility service is off', (tester) async {
     gateway.accessibilityEnabled = false;
     await pumpToday(tester);

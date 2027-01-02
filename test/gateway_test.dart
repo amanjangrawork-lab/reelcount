@@ -153,4 +153,58 @@ void main() {
       expect(apps.first.name, trackedApps.first.name);
     },
   );
+
+  test('wrong-typed native replies coerce instead of throwing', () async {
+    answer((call) => 'not-a-number');
+    final gateway = NativeReelCountGateway();
+    expect(await gateway.getTodayCount(), 0);
+    expect(await gateway.isAccessibilityServiceEnabled(), isFalse);
+    expect(await gateway.installUpdate(), isFalse);
+  });
+
+  test(
+    'a partial settings map falls back to defaults field by field',
+    () async {
+      answer((call) => <Object?, Object?>{});
+      final settings = await NativeReelCountGateway().getSettings();
+
+      expect(settings.limit, ReelCountSettings.defaults.limit);
+      expect(settings.overlayEnabled, isTrue);
+    },
+  );
+
+  test('a partial update map is not treated as an update', () async {
+    answer((call) => <Object?, Object?>{});
+    expect(await NativeReelCountGateway().checkForUpdate(), isNull);
+  });
+
+  test('getTrackedApps drops entries without a package id', () async {
+    answer(
+      (call) => [
+        {'pkg': 'com.instagram.android', 'name': 'Instagram'},
+        {'name': 'No package'},
+        {'pkg': null, 'name': 'Null package'},
+      ],
+    );
+    final apps = await NativeReelCountGateway().getTrackedApps();
+
+    expect(apps.map((app) => app.pkg), ['com.instagram.android']);
+  });
+
+  test('a failed getTrackedApps lookup is retried, not cached', () async {
+    final gateway = NativeReelCountGateway();
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+          throw PlatformException(code: 'boom');
+        });
+    expect(await gateway.getTrackedApps(), isNotEmpty);
+
+    answer(
+      (call) => [
+        {'pkg': 'com.example.only', 'name': 'Only App'},
+      ],
+    );
+    final apps = await gateway.getTrackedApps();
+    expect(apps.map((app) => app.pkg), ['com.example.only']);
+  });
 }

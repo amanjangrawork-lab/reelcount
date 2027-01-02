@@ -174,6 +174,7 @@ class WarningBanner extends StatelessWidget {
           if (onRetry != null)
             TextButton(
               onPressed: onRetry,
+              style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
               child: const Text(
                 'Retry',
                 style: TextStyle(

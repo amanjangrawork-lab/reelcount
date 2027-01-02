@@ -60,8 +60,14 @@ class AppUpdater(
         if (!dir.exists() && !dir.mkdirs()) {
             throw IOException("Could not create the update folder")
         }
-        val target = File(dir, "reelcount-${info.version}.apk")
-        val part = File(dir, "reelcount-${info.version}.apk.part")
+        // The version reaches the filename, and it can also arrive from the
+        // Dart side (ReelCountBridge), bypassing UpdateParser. Validate it
+        // again so a crafted value cannot escape the updates folder.
+        val safeVersion =
+            UpdateParser.parseVersion(info.version)?.joinToString(".")
+                ?: throw IOException("Unexpected update version")
+        val target = File(dir, "reelcount-$safeVersion.apk")
+        val part = File(dir, "reelcount-$safeVersion.apk.part")
         val connection = openConnection(info.apkUrl)
         try {
             val response = connection.responseCode
@@ -94,7 +100,9 @@ class AppUpdater(
             if (target.exists()) target.delete()
             if (!part.renameTo(target)) throw IOException("Could not save the update")
             return target
-        } catch (error: IOException) {
+        } catch (error: Exception) {
+            // Any failure (IO, runtime, cancellation) leaves no partial file
+            // behind for the next attempt to trip over.
             part.delete()
             throw error
         } finally {

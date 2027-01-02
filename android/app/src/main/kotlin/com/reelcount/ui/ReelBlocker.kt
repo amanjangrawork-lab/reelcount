@@ -76,16 +76,20 @@ class ReelBlocker private constructor(context: Context) {
         service: AccessibilityService,
         pkg: String,
     ) {
+        // Throttles use the monotonic clock: a wall-clock jump backwards
+        // (clock change, timezone) must not pause enforcement. The policy
+        // itself compares against wall-clock lock/dismissal expiry.
         val now = System.currentTimeMillis()
+        val mono = android.os.SystemClock.elapsedRealtime()
         synchronized(evaluateLock) {
-            if (now - lastEvaluateAt < EVALUATE_INTERVAL_MS) {
+            if (mono - lastEvaluateAt < EVALUATE_INTERVAL_MS) {
                 return
             }
-            lastEvaluateAt = now
+            lastEvaluateAt = mono
         }
 
         val settings = settingsRepo.current()
-        val total = currentTotal(now)
+        val total = currentTotal(mono)
 
         if (!BlockPolicy.shouldBlock(settings, pkg, total, now, dismissedUntil)) {
             overlay.setLimitReached(total, false)
@@ -98,19 +102,35 @@ class ReelBlocker private constructor(context: Context) {
         overlay.setLimitReached(total, true)
         setBlocked(true)
 
-        if (now - lastBackAt >= BACK_INTERVAL_MS) {
-            lastBackAt = now
-            service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
-        }
-
         // The reminder is the enforcement, so it is shown whether or not the
-        // floating pill is switched on; the pill is only cosmetic.
+        // floating pill is switched on; the pill is only cosmetic. Show it
+        // first and only step back once it can actually appear: without the
+        // overlay permission, pressing Back strands the user with no visible
+        // reason.
         val canDismiss = BlockPolicy.isDismissable(settings, now)
         overlay.showBlocker(
             appContext.getString(R.string.overlay_limit_reached),
             appContext.getString(R.string.overlay_dismiss),
             if (canDismiss) ::dismissForFiveMinutes else null,
         )
+
+        if (com.reelcount.util.AccessibilityUtils.canDrawOverlays(appContext) &&
+            mono - lastBackAt >= BACK_INTERVAL_MS
+        ) {
+            lastBackAt = mono
+            service.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)
+        }
+    }
+
+    /**
+     * Called when an untracked app comes to the front. Hides the blocker
+     * immediately: nothing evaluates blocks for untracked packages, so
+     * without this the full-screen overlay would sit over the home screen
+     * (or the next app) until the process dies.
+     */
+    fun onForegroundLeft() {
+        overlay.hideBlocker()
+        setBlocked(false)
     }
 
     /** Today's total, refreshed from the database at most every [TOTAL_TTL_MS]. */

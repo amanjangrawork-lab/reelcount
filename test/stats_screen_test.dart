@@ -74,9 +74,9 @@ void main() {
 
     expect(find.byType(DonutChart), findsOneWidget);
     expect(find.text('Instagram'), findsWidgets);
-    expect(find.text('90'), findsOneWidget);
+    expect(find.text('90 · 64%'), findsOneWidget);
     expect(find.text('YouTube'), findsWidgets);
-    expect(find.text('50'), findsOneWidget);
+    expect(find.text('50 · 35%'), findsOneWidget);
     expect(find.text('Facebook'), findsNothing);
   });
 
