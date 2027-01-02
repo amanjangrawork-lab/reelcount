@@ -96,7 +96,7 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.8.0")
 
     // Coroutines for database work off the main thread.
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 
     // Room persistence.
     implementation("androidx.room:room-runtime:2.8.5")
