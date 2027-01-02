@@ -99,9 +99,9 @@ void main() {
     );
 
     expect(find.text('Instagram'), findsOneWidget);
-    expect(find.text('30'), findsOneWidget);
+    expect(find.text('30 · 60%'), findsOneWidget);
     expect(find.text('YouTube'), findsOneWidget);
-    expect(find.text('20'), findsOneWidget);
+    expect(find.text('20 · 40%'), findsOneWidget);
     expect(find.text('Facebook'), findsNothing);
     expect(find.text('No reels in this range'), findsNothing);
 

@@ -134,10 +134,12 @@ class _ConsentView extends StatelessWidget {
         Spacing.xl,
       ),
       children: [
-        const Text(
-          '👋',
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 40),
+        const ExcludeSemantics(
+          child: Text(
+            '👋',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 40),
+          ),
         ),
         const SizedBox(height: Spacing.sm),
         const Text(

@@ -43,9 +43,16 @@ String _lockLabel(ReelCountSettings settings) {
 
 /// Settings tab: limit, toggles, apps, all-day lock and permissions.
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key, required this.gateway});
+  const SettingsScreen({
+    super.key,
+    required this.gateway,
+    this.isActive = true,
+  });
 
   final ReelCountGateway gateway;
+
+  /// True while this tab is the visible one.
+  final bool isActive;
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -68,10 +75,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
   /// Repaints the lock countdown once a second while the lock is on.
   Timer? _lockTimer;
 
+  /// Discards results from loads a newer load has already overtaken.
+  int _loadGen = 0;
+  bool _loading = false;
+
   @override
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void didUpdateWidget(SettingsScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Permissions granted in system Settings (and limits changed on Today)
+    // must show up when the user comes back to this tab.
+    if (!oldWidget.isActive && widget.isActive) {
+      _load();
+    } else if (oldWidget.isActive && !widget.isActive) {
+      _lockTimer?.cancel();
+      _lockTimer = null;
+    }
   }
 
   @override
@@ -81,8 +105,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   /// Starts the countdown timer when a lock is on, stops it otherwise.
+  /// Paused while the tab is hidden so nothing repaints off-screen.
   void _syncLockTimer(ReelCountSettings settings) {
-    if (!settings.lockedNow) {
+    if (!settings.lockedNow || !widget.isActive) {
       _lockTimer?.cancel();
       _lockTimer = null;
       return;
@@ -98,6 +123,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       return;
     }
     // The lock ran out: reload so the chips and the label tell the truth.
+    // _load is single-flight, so a slow reload cannot be re-fired every
+    // second by this timer.
     if (settings.allDayLockUntil <= DateTime.now().millisecondsSinceEpoch) {
       _load();
       return;
@@ -105,7 +132,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (mounted) setState(() {});
   }
 
-  Future<void> _load() async {
+  /// Returns true when this load's result was applied (not superseded).
+  Future<bool> _load() async {
+    if (_loading) return false;
+    _loading = true;
+    final gen = ++_loadGen;
     try {
       final gateway = widget.gateway;
       final (loaded, accessibility, overlay, notifications, apps) = await (
@@ -117,7 +148,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         gateway.getTrackedApps(refresh: true),
       ).wait;
 
-      if (!mounted) return;
+      if (!mounted || gen != _loadGen) return false;
       setState(() {
         _settings = loaded;
         _sliderValue = loaded.limit;
@@ -129,13 +160,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
         _error = null;
       });
       _syncLockTimer(loaded);
-    } on ParallelWaitError<Object?, Object?> {
-      // A record wait wraps any one failure in this async Error type.
-      if (!mounted) return;
+      return true;
+    } on Object {
+      // Covers ParallelWaitError and other Error subtypes from `.wait`.
+      if (!mounted || gen != _loadGen) return false;
       setState(() => _error = 'Could not load settings.');
-    } on Exception {
-      if (!mounted) return;
-      setState(() => _error = 'Could not load settings.');
+      return false;
+    } finally {
+      _loading = false;
     }
   }
 
@@ -194,7 +226,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       await call();
       if (!mounted) return;
       setState(() => _error = null);
-    } on Exception {
+    } on Object {
       if (!mounted) return;
       _showMessage('Could not save that setting.', isError: true);
       await _load();
@@ -219,13 +251,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     try {
       await widget.gateway.setAllDayLockUntil(until);
-      await _load();
+      final applied = await _load();
       if (!mounted) return;
-      setState(() => _activeMinutes = preset.minutes);
+      // Only stamp the tapped preset when this load actually applied; a
+      // newer load owns _activeMinutes now.
+      if (applied) setState(() => _activeMinutes = preset.minutes);
       _showMessage(
         preset.minutes == 0 ? 'All-day lock is off.' : 'All-day lock is on.',
       );
-    } on Exception {
+    } on Object {
       if (!mounted) return;
       _showMessage('Could not save the lock.', isError: true);
     }
@@ -234,7 +268,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _open(Future<void> Function() action) async {
     try {
       await action();
-    } on Exception {
+    } on Object {
       if (!mounted) return;
       _showMessage('Could not open settings.', isError: true);
     }
@@ -245,7 +279,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       final granted = await widget.gateway.requestNotificationPermission();
       if (!mounted) return;
       setState(() => _notificationsOn = granted);
-    } on Exception {
+    } on Object {
       if (!mounted) return;
       _showMessage('Could not ask for notification permission.', isError: true);
     }
@@ -515,12 +549,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 onPressed: () =>
                     _open(widget.gateway.openAccessibilitySettings),
               ),
+              const Divider(height: 1, color: AppColors.border),
               _PermissionRow(
                 label: 'Draw over other apps',
                 granted: _overlayOn,
                 actionLabel: 'Allow',
                 onPressed: () => _open(widget.gateway.requestOverlayPermission),
               ),
+              const Divider(height: 1, color: AppColors.border),
               _PermissionRow(
                 label: 'Notifications',
                 granted: _notificationsOn,

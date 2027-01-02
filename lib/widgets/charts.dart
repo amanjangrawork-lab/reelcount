@@ -80,7 +80,7 @@ class BarChart extends StatelessWidget {
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       color: AppColors.muted,
-                      fontSize: 10,
+                      fontSize: 11,
                     ),
                   ),
                 ),
@@ -264,7 +264,7 @@ class DonutChart extends StatelessWidget {
                                   ),
                                 ),
                                 Text(
-                                  '${data[index].value}',
+                                  '${data[index].value} · ${total > 0 ? ((data[index].value * 100) ~/ total) : 0}%',
                                   style: const TextStyle(
                                     color: AppColors.muted,
                                     fontSize: 14,

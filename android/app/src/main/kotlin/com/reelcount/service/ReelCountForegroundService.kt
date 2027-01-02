@@ -39,16 +39,21 @@ class ReelCountForegroundService : Service() {
         running = true
         NotificationChannels.ensureCreated(this)
 
-        // Read today's total before entering the foreground state so the first
-        // notification does not flash zero. CountRepository moves the database
-        // read to Dispatchers.IO, so the main thread is never blocked.
+        // Enter the foreground state synchronously: startForegroundService()
+        // starts a ~5s deadline for startForeground(), and a Room read under
+        // lock contention can miss it (ForegroundServiceDidNotStartInTime-
+        // Exception). Start with the last known count, then refresh below.
+        startForegroundCompat(count)
+
         scope.launch(Dispatchers.Main) {
             val initialTotal =
                 runCatching {
                     CountRepository.get(applicationContext).todayTotal()
                 }.getOrDefault(count)
-            count = initialTotal
-            startForegroundCompat(initialTotal)
+            if (initialTotal != count) {
+                count = initialTotal
+                updateCount(applicationContext, initialTotal)
+            }
 
             // Keep the notification (and the widget) correct across midnight
             // and after a process restart, even when no reel is counted.

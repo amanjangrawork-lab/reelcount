@@ -82,19 +82,29 @@ class NativeReelCountGateway implements ReelCountGateway {
   Stream<ReelCountEvent>? _eventStream;
   Future<List<TrackedAppInfo>>? _trackedApps;
 
+  /// Last-resort list used when the native call fails, so a screen is never
+  /// empty. Never cached: the next call retries the native side.
+  static final List<TrackedAppInfo> _fallbackApps = [
+    for (final app in trackedApps) TrackedAppInfo(pkg: app.pkg, name: app.name),
+  ];
+
   @override
   Stream<ReelCountEvent> get events {
     return _eventStream ??= eventChannel
         .receiveBroadcastStream()
         .map<ReelCountEvent?>(eventFromPlatform)
         .where((ReelCountEvent? event) => event != null)
-        .cast<ReelCountEvent>();
+        .cast<ReelCountEvent>()
+        // A terminated platform stream must not poison every later listener.
+        .handleError((Object error, StackTrace stackTrace) {
+          _eventStream = null;
+        });
   }
 
   @override
   Future<int> getTodayCount() async {
-    final value = await methodChannel.invokeMethod<int>('getTodayCount');
-    return value ?? 0;
+    final value = await methodChannel.invokeMethod<Object?>('getTodayCount');
+    return value is num ? value.toInt() : 0;
   }
 
   @override
@@ -103,40 +113,63 @@ class NativeReelCountGateway implements ReelCountGateway {
     if (raw is! Map<Object?, Object?>) return <String, int>{};
     return {
       for (final entry in raw.entries)
-        entry.key.toString(): entry.value is num
-            ? (entry.value as num).toInt()
-            : 0,
+        if (entry.key is String && (entry.key as String).isNotEmpty)
+          entry.key as String: entry.value is num
+              ? (entry.value as num).toInt()
+              : 0,
     };
   }
 
   @override
   Future<List<TrackedAppInfo>> getTrackedApps({bool refresh = false}) {
     if (refresh) _trackedApps = null;
-    return _trackedApps ??= _loadTrackedApps();
+    final cached = _trackedApps;
+    if (cached != null) return cached;
+
+    late final Future<List<TrackedAppInfo>> self;
+    self = _loadTrackedApps().then(
+      (apps) {
+        if (apps == null) {
+          // Fallback result: do not cache it, so the next call retries.
+          if (identical(_trackedApps, self)) _trackedApps = null;
+          return _fallbackApps;
+        }
+        return apps;
+      },
+      onError: (Object error, StackTrace stackTrace) {
+        if (identical(_trackedApps, self)) _trackedApps = null;
+        return _fallbackApps;
+      },
+    );
+    _trackedApps = self;
+    return self;
   }
 
-  Future<List<TrackedAppInfo>> _loadTrackedApps() async {
+  /// Null when the native call failed or answered with junk.
+  Future<List<TrackedAppInfo>?> _loadTrackedApps() async {
     try {
       final raw = await methodChannel.invokeMethod<Object?>('getTrackedApps');
       if (raw is List<Object?>) {
         return [
           for (final entry in raw.whereType<Map<Object?, Object?>>())
-            TrackedAppInfo(
-              pkg: entry['pkg'].toString(),
-              name: (entry['name'] ?? entry['pkg']).toString(),
-              icon: entry['icon'] is Uint8List
-                  ? entry['icon'] as Uint8List
-                  : null,
-            ),
+            if (entry['pkg'] is String && (entry['pkg'] as String).isNotEmpty)
+              TrackedAppInfo(
+                pkg: entry['pkg'] as String,
+                name:
+                    entry['name'] is String &&
+                        (entry['name'] as String).isNotEmpty
+                    ? entry['name'] as String
+                    : entry['pkg'] as String,
+                icon: entry['icon'] is Uint8List
+                    ? entry['icon'] as Uint8List
+                    : null,
+              ),
         ];
       }
-    } on Exception {
-      // Fall through to the known names so the screen is never empty.
+    } on Object {
+      // Fall through: the caller swaps in the fallback list.
     }
-    return [
-      for (final app in trackedApps)
-        TrackedAppInfo(pkg: app.pkg, name: app.name),
-    ];
+    return null;
   }
 
   @override
@@ -188,50 +221,47 @@ class NativeReelCountGateway implements ReelCountGateway {
     return ReelCountSettings.defaults;
   }
 
-  @override
-  Future<bool> isAccessibilityServiceEnabled() async {
-    final value = await methodChannel.invokeMethod<bool>(
-      'isAccessibilityServiceEnabled',
-    );
-    return value ?? false;
+  /// Reads a boolean reply loosely: a wrong-typed native answer is `false`,
+  /// not a TypeError that escapes every `on Exception` handler in the UI.
+  Future<bool> _invokeBool(String method) async {
+    final value = await methodChannel.invokeMethod<Object?>(method);
+    return value == true;
   }
+
+  @override
+  Future<bool> isAccessibilityServiceEnabled() =>
+      _invokeBool('isAccessibilityServiceEnabled');
 
   @override
   Future<void> openAccessibilitySettings() =>
       methodChannel.invokeMethod<void>('openAccessibilitySettings');
 
   @override
-  Future<bool> isOverlayPermissionGranted() async {
-    final value = await methodChannel.invokeMethod<bool>(
-      'isOverlayPermissionGranted',
-    );
-    return value ?? false;
-  }
+  Future<bool> isOverlayPermissionGranted() =>
+      _invokeBool('isOverlayPermissionGranted');
 
   @override
   Future<void> requestOverlayPermission() =>
       methodChannel.invokeMethod<void>('requestOverlayPermission');
 
   @override
-  Future<bool> areNotificationsEnabled() async {
-    final value = await methodChannel.invokeMethod<bool>(
-      'areNotificationsEnabled',
-    );
-    return value ?? false;
-  }
+  Future<bool> areNotificationsEnabled() =>
+      _invokeBool('areNotificationsEnabled');
 
   @override
-  Future<bool> requestNotificationPermission() async {
-    final value = await methodChannel.invokeMethod<bool>(
-      'requestNotificationPermission',
-    );
-    return value ?? false;
-  }
+  Future<bool> requestNotificationPermission() =>
+      _invokeBool('requestNotificationPermission');
 
   @override
   Future<AppUpdate?> checkForUpdate() async {
     final raw = await methodChannel.invokeMethod<Object?>('checkForUpdate');
-    if (raw is Map<Object?, Object?>) return AppUpdate.fromMap(raw);
+    if (raw is Map<Object?, Object?>) {
+      final update = AppUpdate.fromMap(raw);
+      // A partial map is not an update: never offer a blank version/URL.
+      if (update.version.isNotEmpty && update.apkUrl.isNotEmpty) {
+        return update;
+      }
+    }
     return null;
   }
 
@@ -244,8 +274,5 @@ class NativeReelCountGateway implements ReelCountGateway {
       });
 
   @override
-  Future<bool> installUpdate() async {
-    final value = await methodChannel.invokeMethod<bool>('installUpdate');
-    return value ?? false;
-  }
+  Future<bool> installUpdate() => _invokeBool('installUpdate');
 }

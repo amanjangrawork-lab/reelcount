@@ -60,7 +60,9 @@ bool _bool(Object? value) => value == true;
 Map<String, int> _counts(Object? raw) {
   if (raw is! Map<Object?, Object?>) return const {};
   return {
-    for (final entry in raw.entries) entry.key.toString(): _int(entry.value),
+    for (final entry in raw.entries)
+      if (entry.key is String && (entry.key as String).isNotEmpty)
+        entry.key as String: _int(entry.value),
   };
 }
 
@@ -136,16 +138,23 @@ class ReelCountSettings {
 
   factory ReelCountSettings.fromMap(Map<Object?, Object?> map) {
     final rawToggles = map['perAppEnabled'];
+    // A partial map must fall back to defaults field by field: a missing
+    // limit used to parse as 0, which made every screen think the daily
+    // limit had already been hit.
+    final parsedLimit = _int(map['limit']);
     return ReelCountSettings(
-      limit: _int(map['limit']),
+      limit: parsedLimit > 0 ? parsedLimit : defaults.limit,
       blockEnabled: _bool(map['blockEnabled']),
-      overlayEnabled: _bool(map['overlayEnabled']),
+      overlayEnabled: map.containsKey('overlayEnabled')
+          ? _bool(map['overlayEnabled'])
+          : defaults.overlayEnabled,
       allDayLockUntil: _int(map['allDayLockUntil']),
       lockedNow: _bool(map['lockedNow']),
       perAppEnabled: {
         if (rawToggles is Map<Object?, Object?>)
           for (final entry in rawToggles.entries)
-            entry.key.toString(): _bool(entry.value),
+            if (entry.key is String && (entry.key as String).isNotEmpty)
+              entry.key as String: _bool(entry.value),
       },
     );
   }
